@@ -189,8 +189,10 @@ ul{margin:0;padding:0;list-style:none}
 .inp{width:100%;min-height:54px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:17px;color:var(--white);outline:none}
 .inp:focus{border-color:var(--ink)}
 .inp.bad{border-color:var(--bad)}
-.err{color:var(--bad);font-size:13px;margin-top:6px;display:none}
+.err{color:var(--bad);font-size:15px;line-height:1.35;margin-top:6px;display:none}
 .err.on{display:block}
+.fld-row{display:grid;gap:0 12px}
+@media (min-width:480px){ .fld-row{grid-template-columns:1fr 1fr} }
 .radios{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .radio{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:15px}
 .radio input{width:20px;height:20px;accent-color:#D8DBE0;margin:0}
@@ -526,15 +528,32 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
         <button type="button" class="btn btn-ghost w100 xs-offer" id="xsOffer">+ Шкарпетки 41–45, 4 пари — 299 грн</button>
 
 
-        <div class="fld">
-          <label for="fName">Ім’я</label>
-          <input class="inp" id="fName" name="name" autocomplete="name" placeholder="Ваше ім’я" maxlength="60">
-          <p class="err" id="nameErr">Вкажіть, будь ласка, ім’я</p>
+        <div class="fld-row">
+          <div class="fld">
+            <label for="fName">Ім’я</label>
+            <input class="inp" id="fName" name="firstName" autocomplete="given-name" autocapitalize="words" placeholder="Наприклад, Олена" maxlength="40" required aria-describedby="fNameErr">
+            <p class="err" id="fNameErr" role="alert"></p>
+          </div>
+          <div class="fld">
+            <label for="fLast">Прізвище</label>
+            <input class="inp" id="fLast" name="lastName" autocomplete="family-name" autocapitalize="words" placeholder="Наприклад, Коваленко" maxlength="50" required aria-describedby="fLastErr">
+            <p class="err" id="fLastErr" role="alert"></p>
+          </div>
         </div>
         <div class="fld">
           <label for="fPhone">Номер телефону</label>
-          <input class="inp" id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="+380 ">
-          <p class="err" id="phoneErr">Введіть номер у форматі +380 XX XXX XX XX</p>
+          <input class="inp" id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" value="+380 " required aria-describedby="fPhoneErr">
+          <p class="err" id="fPhoneErr" role="alert"></p>
+        </div>
+        <div class="fld">
+          <label for="fCity">Місто</label>
+          <input class="inp" id="fCity" name="city" autocomplete="address-level2" autocapitalize="words" placeholder="Наприклад, Київ" maxlength="60" required aria-describedby="fCityErr">
+          <p class="err" id="fCityErr" role="alert"></p>
+        </div>
+        <div class="fld">
+          <label for="fWh">Відділення Нової Пошти</label>
+          <input class="inp" id="fWh" name="warehouse" autocomplete="off" placeholder="Наприклад, 12 або поштомат 3456" maxlength="80" required aria-describedby="fWhErr">
+          <p class="err" id="fWhErr" role="alert"></p>
         </div>
 
         <div class="total">
@@ -775,9 +794,82 @@ function maskPhone(v) {
   if (d.length > 7) out += ' ' + d.slice(7, 9);
   return out;
 }
-phone.addEventListener('input', () => { phone.value = maskPhone(phone.value); phone.classList.remove('bad'); $('#phoneErr').classList.remove('on'); });
+phone.addEventListener('input', () => { phone.value = maskPhone(phone.value); });
 phone.addEventListener('focus', () => { if (!phone.value.trim()) phone.value = '+380 '; });
-$('#fName').addEventListener('input', () => { $('#fName').classList.remove('bad'); $('#nameErr').classList.remove('on'); });
+
+/* ---------- перевірка полів форми ---------- */
+const FIELDS = ['fName', 'fLast', 'fPhone', 'fCity', 'fWh'];
+const norm = v => String(v || '').replace(/\s+/g, ' ').trim();
+const LETTERS = /[A-Za-zА-Яа-яҐЄІЇґєії]/g;
+const NAME_RE = /^[A-Za-zА-Яа-яҐЄІЇґєії'’ʼ\- ]+$/;
+const VOWEL = /[аеєиіїоуюяaeiouy]/i;
+// очевидні фейкові / тестові значення
+const FAKE = ['тест', 'test', 'tест', 'qwe', 'qwer', 'qwerty', 'asd', 'asdf', 'zxc', 'йцу', 'йцукен', 'фыв', 'фів', 'ячс', 'абв', 'абвгд', 'abc', 'xxx', 'ххх',
+  'нет', 'ні', 'немає', 'нема', 'имя', 'імя', 'прізвище', 'фамилия', 'name', 'admin', 'user', 'anon', 'анонім', 'аноним', 'хз', 'нп', 'місто', 'город', 'city', 'lol', 'лол'];
+const FAKE_START = /^(qwe|asd|zxc|йцу|фыв|фів|ячс|тест|test|abc|абв)/;
+function isFake(v) {
+  const s = v.toLowerCase().replace(/[\s'’ʼ.\-]/g, '');
+  if (!s) return true;
+  if (/^(.)\1+$/.test(s) || /(.)\1\1/.test(s)) return true;          // «ааа», «ййй», «Олллена»
+  if (/^(..)\1+$/.test(s)) return true;                               // «абаба», «лала»
+  if (FAKE.includes(s) || FAKE_START.test(s)) return true;
+  if (!VOWEL.test(s)) return true;                                    // без жодної голосної
+  if (/[a-z]/.test(s) && /[а-яґєії]/.test(s)) return true;            // змішані латиниця й кирилиця
+  return false;
+}
+function checkPerson(v, kind) {
+  const L = kind === 'first' ? { empty: 'Вкажіть ім’я', word: 'ім’я' } : { empty: 'Вкажіть прізвище', word: 'прізвище' };
+  if (!v) return L.empty;
+  if (/\d/.test(v)) return `${kind === 'first' ? 'Ім’я' : 'Прізвище'} не може містити цифр`;
+  if (!NAME_RE.test(v)) return 'Використовуйте лише літери (можна дефіс і апостроф)';
+  if ((v.match(LETTERS) || []).length < 2) return `${kind === 'first' ? 'Ім’я' : 'Прізвище'} — щонайменше 2 літери`;
+  if (isFake(v)) return `Вкажіть справжнє ${L.word} — як у документі, щоб отримати посилку`;
+  return '';
+}
+// мобільні коди операторів України: Київстар, Vodafone, lifecell, 3Mob, PEOPLEnet, Інтертелеком
+const OPS = ['39', '50', '63', '66', '67', '68', '73', '75', '77', '89', '91', '92', '93', '94', '95', '96', '97', '98', '99'];
+function checkPhone(d) {
+  if (d.length <= 3) return 'Вкажіть номер телефону';
+  if (!/^380\d{9}$/.test(d)) return 'Номер має містити 9 цифр після +380';
+  const n = d.slice(3), op = n.slice(0, 2), sub = n.slice(2);
+  if (!OPS.includes(op)) return 'Перевірте код оператора: 050, 063, 066, 067, 068, 073, 093, 095–099…';
+  const seq = '01234567890123456789', rev = '98765432109876543210';
+  if (/^(\d)\1+$/.test(sub) || /^(\d)\1{5,}/.test(sub) || seq.includes(sub) || rev.includes(sub) || /^(\d\d)\1{2,}/.test(sub))
+    return 'Схоже, номер вигаданий — вкажіть свій справжній номер';
+  return '';
+}
+function checkCity(v) {
+  if (!v) return 'Вкажіть місто';
+  if (/\d/.test(v)) return 'Вкажіть назву міста без цифр';
+  if (!/^[A-Za-zА-Яа-яҐЄІЇґєії'’ʼ.\- ]+$/.test(v)) return 'Назва міста може містити лише літери';
+  if ((v.match(LETTERS) || []).length < 2) return 'Назва міста — щонайменше 2 літери';
+  if (isFake(v.replace(/^(м|смт|с|село|місто)\.?\s+/i, ''))) return 'Вкажіть справжню назву міста';
+  return '';
+}
+function checkWh(v) {
+  if (!v) return 'Вкажіть номер або адресу відділення Нової Пошти';
+  if (!/[0-9A-Za-zА-Яа-яҐЄІЇґєії]/.test(v)) return 'Вкажіть номер відділення, наприклад «12» або «Поштомат 3456»';
+  if (!/\d/.test(v) && isFake(v)) return 'Вкажіть справжній номер або адресу відділення';
+  return '';
+}
+const CHECK = {
+  fName: v => checkPerson(norm(v), 'first'),
+  fLast: v => checkPerson(norm(v), 'last'),
+  fPhone: v => checkPhone(v.replace(/\D/g, '')),
+  fCity: v => checkCity(norm(v)),
+  fWh: v => checkWh(norm(v))
+};
+function showErr(id, msg) {
+  const inp = $('#' + id), err = $('#' + id + 'Err');
+  inp.classList.toggle('bad', !!msg); inp.setAttribute('aria-invalid', String(!!msg));
+  err.textContent = msg; err.classList.toggle('on', !!msg);
+}
+FIELDS.forEach(id => {
+  const inp = $('#' + id);
+  // поки людина друкує — прибираємо помилку; коли виходить з поля — перевіряємо знову, якщо помилка вже показувалась
+  inp.addEventListener('input', () => { if (inp.classList.contains('bad')) showErr(id, ''); });
+  inp.addEventListener('blur', () => { if (inp.dataset.touched) showErr(id, CHECK[id](inp.value)); });
+});
 
 /* ---------- «З цим набором також купують»: шкарпетки 41–45 ---------- */
 const AD = CONFIG.addon;
@@ -845,19 +937,20 @@ paintAddon();
 /* ---------- відправка заявки ---------- */
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('#fName').value.trim();
+  // перевіряємо всі поля; введені дані не скидаються
+  let firstBad = null;
+  FIELDS.forEach(id => { const inp = $('#' + id); inp.dataset.touched = '1'; const msg = CHECK[id](inp.value); showErr(id, msg); if (msg && !firstBad) firstBad = inp; });
+  if (firstBad) { firstBad.focus({ preventScroll: true }); firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const name = norm($('#fName').value), last = norm($('#fLast').value), fullName = name + ' ' + last;
+  const city = norm($('#fCity').value), wh = norm($('#fWh').value);
+  const whText = /^\d+$/.test(wh) ? 'відділення №' + wh : wh;   // «12» → «відділення №12», «Поштомат 3456» лишається як є
   const digits = phone.value.replace(/\D/g, '');
-  const okName = name.length >= 2, okPhone = /^380\d{9}$/.test(digits);
-  $('#fName').classList.toggle('bad', !okName); $('#nameErr').classList.toggle('on', !okName);
-  phone.classList.toggle('bad', !okPhone); $('#phoneErr').classList.toggle('on', !okPhone);
-  if (!okName) { $('#fName').focus(); return; }
-  if (!okPhone) { phone.focus(); return; }
 
   const l = L(), c = C();
   const ship = ($('input[name=ship]:checked') || {}).value || 'Нова Пошта';
   const v = xsV(), sum = total();
   const addonLine = xs.added ? `${AD.title} — ${xsLabel(v)} (арт. ${v.sku}), ${fmt(AD.price)} грн` : '';
-  const order = { id: 'WG' + Date.now().toString().slice(-6), name, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: sum };
+  const order = { id: 'WG' + Date.now().toString().slice(-6), name: fullName, firstName: name, lastName: last, city, warehouse: wh, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: sum };
   const text = [
     'НОВЕ ЗАМОВЛЕННЯ 4в1 №' + order.id,
     'Лінійка: ' + l.tab,
@@ -867,7 +960,10 @@ $('#form').addEventListener('submit', async e => {
     ...(xs.added ? ['Супутній товар (чоловічий розділ): ' + addonLine] : []),
     'Разом до сплати: ' + fmt(sum) + ' грн, оплата при отриманні',
     'Доставка: ' + ship,
+    'Місто: ' + city,
+    'Відділення НП: ' + wh,
     "Ім'я: " + name,
+    'Прізвище: ' + last,
     'Телефон: ' + order.phone
   ].join('\n');
 
@@ -877,7 +973,7 @@ $('#form').addEventListener('submit', async e => {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         text, page: location.href,
-        fields: { type: 'Замовлення 4в1 — ' + l.tab, name, phone: order.phone, city: '', warehouse: '', message: 'Доставка: ' + ship,
+        fields: { type: 'Замовлення 4в1 — ' + l.tab, name: fullName, firstName: name, lastName: last, phone: order.phone, city, warehouse: wh, message: 'Доставка: ' + ship + ', ' + city + ', ' + whText,
           product: l.product + ' — ' + c.name + ' (' + c.sku + ')' + (xs.added ? ' + ' + AD.short + ' — ' + xsLabel(v) + ' (' + v.sku + ')' : ''),
           price: sum, utm: location.search, orderId: order.id, sku: c.sku, line: state.line,
           addon: addonLine, addonSku: xs.added ? v.sku : '', addonPrice: xs.added ? AD.price : 0 }
@@ -891,7 +987,8 @@ $('#form').addEventListener('submit', async e => {
     `<div><span>Комплект</span><b>${esc(l.tab)} 4в1</b></div>` +
     `<div><span>Колір</span><b>${esc(c.name)} · ${esc(c.sku)}</b></div>` +
     (xs.added ? `<div><span>Шкарпетки 41–45</span><b>${esc(v.name)} · ${esc(v.sku)}</b></div>` : '') +
-    `<div><span>Доставка</span><b>${esc(ship)}</b></div>` +
+    `<div><span>Отримувач</span><b>${esc(fullName)}</b></div>` +
+    `<div><span>Доставка</span><b>${esc(ship)}, ${esc(city)}, ${esc(whText)}</b></div>` +
     `<div><span>Телефон</span><b>${esc(maskPhone(order.phone))}</b></div>` +
     `<div><span>До сплати</span><b>${fmt(sum)} грн</b></div>`;
   $('#form').hidden = true; $('#done').hidden = false;
@@ -899,7 +996,7 @@ $('#form').addEventListener('submit', async e => {
   $('#order').scrollIntoView({ behavior: 'smooth' });
 });
 $('#again').addEventListener('click', () => {
-  $('#form').reset(); phone.value = '+380 ';
+  $('#form').reset(); phone.value = '+380 '; FIELDS.forEach(id => { showErr(id, ''); delete $('#' + id).dataset.touched; });
   $('#done').hidden = true; $('#form').hidden = false; xs.added = false; render(); paintAddon();
 });
 
