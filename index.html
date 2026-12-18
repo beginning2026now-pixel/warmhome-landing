@@ -812,32 +812,53 @@ phone.addEventListener('focus', () => { if (!phone.value.trim()) phone.value = '
 /* ---------- перевірка полів форми ---------- */
 const FIELDS = ['fName', 'fLast', 'fPhone', 'fCity', 'fWh'];
 const norm = v => String(v || '').replace(/\s+/g, ' ').trim();
-const LETTERS = /[A-Za-zА-Яа-яҐЄІЇґєії]/g;
-const NAME_RE = /^[A-Za-zА-Яа-яҐЄІЇґєії'’ʼ\- ]+$/;
-const VOWEL = /[аеєиіїоуюяaeiouy]/i;
+const LETTERS = /[A-Za-zА-Яа-яҐЄІЇґєіїЁё]/g;
+const NAME_RE = /^[А-Яа-яҐЄІЇґєіїЁё'’ʼ\- ]+$/;           // ім’я та прізвище — лише кирилиця, апостроф, дефіс, пробіл
+const VOWEL = /[аеєиіїоуюяёыэaeiouy]/i;
+const CONS = 'бвгґджзйклмнпрстфхцчшщ';
 // очевидні фейкові / тестові значення
-const FAKE = ['тест', 'test', 'tест', 'qwe', 'qwer', 'qwerty', 'asd', 'asdf', 'zxc', 'йцу', 'йцукен', 'фыв', 'фів', 'ячс', 'абв', 'абвгд', 'abc', 'xxx', 'ххх',
-  'нет', 'ні', 'немає', 'нема', 'имя', 'імя', 'прізвище', 'фамилия', 'name', 'admin', 'user', 'anon', 'анонім', 'аноним', 'хз', 'нп', 'місто', 'город', 'city', 'lol', 'лол'];
+const FAKE = ['тест', 'test', 'qwe', 'qwer', 'qwerty', 'asd', 'asdf', 'zxc', 'йцу', 'йцук', 'йцукен', 'фыв', 'фыва', 'фів', 'фіва', 'ячс', 'ячсм', 'про', 'абв', 'абвгд',
+  'ххх', 'нет', 'ні', 'немає', 'нема', 'имя', 'імя', 'прізвище', 'фамилия', 'анонім', 'аноним', 'хз', 'нп', 'місто', 'город', 'лол', 'пусто', 'ничего', 'нічого', 'вася пупкин', 'пупкин'];
 const FAKE_START = /^(qwe|asd|zxc|йцу|фыв|фів|ячс|тест|test|abc|абв)/;
+// рядки клавіатури (укр. і рос. розкладки): 4 сусідні клавіші поспіль — «фіва», «олдж», «йцук»
+const KB_ROWS = ['йцукенгшщзхї', 'фівапролджє', 'ячсмитьбю', 'йцукенгшщзхъ', 'фывапролджэ'];
+const KB_SEQ = KB_ROWS.flatMap(r => [...r].slice(0, -3).map((_, i) => r.slice(i, i + 4)));
 function isFake(v) {
   const s = v.toLowerCase().replace(/[\s'’ʼ.\-]/g, '');
   if (!s) return true;
-  if (/^(.)\1+$/.test(s) || /(.)\1\1/.test(s)) return true;          // «ааа», «ййй», «Олллена»
-  if (/^(..)\1+$/.test(s)) return true;                               // «абаба», «лала»
+  if (/^(.)\1+$/.test(s) || /(.)\1\1/.test(s)) return true;          // «ааа», «ппп», «Олллена»
+  if (/^(..)\1+$/.test(s) || /(.{3,})\1/.test(s)) return true;       // «лала», «пропро»
   if (FAKE.includes(s) || FAKE_START.test(s)) return true;
   if (!VOWEL.test(s)) return true;                                    // без жодної голосної
-  if (s.length >= 6 && new Set(s).size * 2 <= s.length) return true;  // набір з 3–4 літер: «вапавпавп», «выавыпап»
+  const uniq = new Set(s).size;                                        // набір з 3–4 літер: «апорпаопрор», «вапавпавп»
+  if ((s.length >= 6 && uniq <= 3) || (s.length >= 8 && uniq / s.length < 0.4)) return true;
   if (/^[ьъы]/.test(s)) return true;                                  // так ім’я/місто не починається
-  if (/[a-z]/.test(s) && /[а-яґєії]/.test(s)) return true;            // змішані латиниця й кирилиця
+  if (/[a-z]/.test(s) && /[а-яґєіїё]/.test(s)) return true;           // змішані латиниця й кирилиця
+  return false;
+}
+// «абракадабра» в одному слові імені/прізвища
+function isGibberishWord(w) {
+  const s = w.toLowerCase().replace(/['’ʼ]/g, '');
+  if (s.length < 2) return true;
+  if (!VOWEL.test(s)) return true;                                                       // у кожному слові є голосна
+  if (isFake(s)) return true;
+  if (new RegExp(`([${CONS}])[${CONS}]\\1`).test(s)) return true;                         // «прп», «рпр», «тст»
+  if (new RegExp(`[${CONS}]{6,}`).test(s)) return true;                                   // 6+ приголосних поспіль («Мкртчян» з 5 — ще можна)
+  if (new RegExp(`^[рлй][${CONS.replace(/[лмнрвй]/g, '')}]`).test(s)) return true;      // «рпопор», «лкош» — так слово не починається
+  if (/[аеєиіїоуюяё]{3,}/.test(s)) return true;                                          // 3 голосні поспіль
+  if (/(.)(.).?\1\2.?\1\2/.test(s)) return true;                                         // «пропропр», «апапап»
+  if (KB_SEQ.some(k => s.includes(k))) return true;                                      // клавіатурний набір
   return false;
 }
 function checkPerson(v, kind) {
-  const L = kind === 'first' ? { empty: 'Вкажіть ім’я', word: 'ім’я' } : { empty: 'Вкажіть прізвище', word: 'прізвище' };
-  if (!v) return L.empty;
-  if (/\d/.test(v)) return `${kind === 'first' ? 'Ім’я' : 'Прізвище'} не може містити цифр`;
-  if (!NAME_RE.test(v)) return 'Використовуйте лише літери (можна дефіс і апостроф)';
-  if ((v.match(LETTERS) || []).length < 2) return `${kind === 'first' ? 'Ім’я' : 'Прізвище'} — щонайменше 2 літери`;
-  if (isFake(v)) return `Вкажіть справжнє ${L.word} — як у документі, щоб отримати посилку`;
+  const first = kind === 'first';
+  if (!v) return first ? 'Вкажіть ім’я' : 'Вкажіть прізвище';
+  if (/\d/.test(v)) return `${first ? 'Ім’я' : 'Прізвище'} не може містити цифр`;
+  if (!NAME_RE.test(v)) return 'Використовуйте лише українські або російські літери (можна дефіс і апостроф)';
+  if ((v.match(LETTERS) || []).length < 2) return `${first ? 'Ім’я' : 'Прізвище'} — щонайменше 2 літери`;
+  const words = v.split(/[\s\-]+/).filter(Boolean);
+  if (isFake(v) || words.some(w => FAKE.includes(w.toLowerCase())) || words.some(isGibberishWord))
+    return first ? 'Вкажіть справжнє ім’я' : 'Вкажіть справжнє прізвище';
   return '';
 }
 // мобільні коди операторів України: Київстар, Vodafone, lifecell, 3Mob, PEOPLEnet, Інтертелеком
@@ -854,26 +875,19 @@ function checkPhone(d) {
     return 'Схоже, номер вигаданий — вкажіть свій справжній номер';
   return '';
 }
+const NP_DOWN = 'Довідник Нової Пошти зараз не відповідає — не вдалося перевірити адресу. Спробуйте ще раз за хвилину';
 function checkCity(v) {
   if (np.city) return '';
   if (!v) return 'Вкажіть місто';
-  if (!np.down) return 'Оберіть місто зі списку';
-  // запасний варіант, коли довідник Нової Пошти недоступний
-  if (/\d/.test(v)) return 'Вкажіть назву міста без цифр';
-  if (!/^[A-Za-zА-Яа-яҐЄІЇґєії'’ʼ.\- ]+$/.test(v)) return 'Назва міста може містити лише літери';
-  if ((v.match(LETTERS) || []).length < 2) return 'Назва міста — щонайменше 2 літери';
-  if (isFake(v.replace(/^(м|смт|с|село|місто)\.?\s+/i, ''))) return 'Вкажіть справжню назву міста';
-  return '';
+  if (np.down) return NP_DOWN;
+  return 'Оберіть існуюче місто зі списку Нової Пошти';
 }
 function checkWh(v) {
   if (np.wh) return '';
+  if (!np.city) return v ? 'Спочатку оберіть місто зі списку Нової Пошти' : 'Вкажіть відділення Нової Пошти';
   if (!v) return 'Вкажіть відділення Нової Пошти';
-  if (!np.down) return np.city ? 'Оберіть відділення зі списку' : 'Спочатку оберіть місто зі списку';
-  // запасний варіант, коли довідник Нової Пошти недоступний
-  if (/\d{6,}/.test(v)) return 'Такого номера відділення не існує';
-  if (!/[0-9A-Za-zА-Яа-яҐЄІЇґєії]/.test(v)) return 'Вкажіть номер відділення, наприклад «12» або «Поштомат 3456»';
-  if (!/\d/.test(v) && isFake(v)) return 'Вкажіть справжній номер або адресу відділення';
-  return '';
+  if (np.down) return NP_DOWN;
+  return 'Оберіть реальне відділення або поштомат';
 }
 /* ---------- Нова Пошта: місто й відділення лише з довідника НП ---------- */
 const NP_API = 'https://api.novaposhta.ua/v2.0/json/';
@@ -889,7 +903,7 @@ async function npOnce(method, props) {
     return j.data || [];
   } finally { clearTimeout(timer); }
 }
-// довідник НП іноді не відповідає з першого разу — пробуємо ще раз, і лише тоді вмикаємо запасну перевірку
+// довідник НП іноді не відповідає з першого разу — пробуємо ще раз; якщо ні — замовлення не приймаємо, доки адресу не буде перевірено
 async function npCall(method, props) {
   try { const d = await npOnce(method, props); np.down = false; return d; } catch (e) { /* ще одна спроба */ }
   await new Promise(res => setTimeout(res, 800));
@@ -931,7 +945,7 @@ function acSetup(id, opts) {
     if (opts.blocked && opts.blocked()) return note(opts.blocked());
     if (q.length < opts.min) return close();
     try { const arr = await opts.load(q); if (my === seq && (force === true || focused || document.activeElement === inp)) show(arr); }
-    catch (e) { if (my === seq) { if (focused || document.activeElement === inp) note('Довідник Нової Пошти зараз не відповідає. Введіть назву повністю'); else close(); } }
+    catch (e) { if (my === seq) { if (focused || document.activeElement === inp) note('Довідник Нової Пошти зараз не відповідає. Спробуйте ще раз за хвилину'); else close(); } }
   };
   inp.addEventListener('input', () => { opts.clear(); clearTimeout(timer); timer = setTimeout(run, 250); });
   inp.addEventListener('focus', () => { focused = true; if (!opts.picked()) run(); });
@@ -988,7 +1002,7 @@ async function npResolve() {
       const num = (wq.match(/^[^\d]{0,14}?(\d{1,6})$/) || [])[1];
       if (num) { const arr = await npWarehouses(np.city.ref, num); const hit = arr.filter(w => w.number === num); if (hit.length === 1) pickWh(hit[0]); }
     }
-  } catch (e) { /* довідник недоступний — далі спрацює запасна перевірка */ }
+  } catch (e) { /* довідник недоступний — checkCity/checkWh покажуть помилку */ }
 }
 
 const CHECK = {
@@ -1007,7 +1021,9 @@ FIELDS.forEach(id => {
   const inp = $('#' + id);
   // поки людина друкує — прибираємо помилку; коли виходить з поля — перевіряємо знову, якщо помилка вже показувалась
   inp.addEventListener('input', () => { if (inp.classList.contains('bad')) showErr(id, ''); });
-  inp.addEventListener('blur', () => { if (inp.dataset.touched) showErr(id, CHECK[id](inp.value)); });
+  inp.addEventListener('blur', () => setTimeout(() => {   // затримка — щоб встигнути вибрати пункт зі списку НП
+    if (inp.dataset.touched || norm(inp.value).replace(/^\+?380$/, '')) { inp.dataset.touched = '1'; showErr(id, CHECK[id](inp.value)); }
+  }, 250));
 });
 
 /* ---------- «З цим набором також купують»: шкарпетки 41–45 ---------- */
@@ -1118,7 +1134,7 @@ $('#form').addEventListener('submit', async e => {
 
   const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
   try {
-    await fetch(CONFIG.leadsUrl, {
+    const res = await fetch(CONFIG.leadsUrl, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         text, page: location.href,
@@ -1129,7 +1145,16 @@ $('#form').addEventListener('submit', async e => {
           npVerified: npOk, cityRef: np.city ? np.city.ref : '', warehouseRef: np.wh ? np.wh.ref : '', warehouseNumber: np.wh ? np.wh.number : '' }
       })
     });
-  } catch (err) { /* заявку все одно показуємо як прийняту */ }
+    // повторна перевірка на сервері (Apps Script): якщо він відхилив заявку — показуємо помилку під полем
+    let j = null; try { j = await res.json(); } catch (e) { /* старий скрипт без JSON-відповіді */ }
+    if (j && j.ok === false) {
+      const id = { firstName: 'fName', lastName: 'fLast', phone: 'fPhone', city: 'fCity', warehouse: 'fWh' }[j.field] || 'fName';
+      showErr(id, j.error || 'Перевірте дані');
+      btn.disabled = false; paintAddon();
+      $('#' + id).focus({ preventScroll: true }); $('#' + id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+  } catch (err) { /* мережа: заявку все одно показуємо як прийняту */ }
   track('Lead', { content_ids: xs.added ? [c.sku, v.sku] : [c.sku], value: sum });
 
   $('#doneBox').innerHTML =
