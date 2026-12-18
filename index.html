@@ -51,17 +51,37 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
   html { scroll-behavior:smooth; }
   .ph { background:#0E0F12; }
   .ph-light { background:#EDEFF2; }
+
+  /* ГАЛЕРЕЇ */
+  .gal { position:relative; touch-action:pan-y; }
+  .gs { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .55s ease; }
+  .gs.on { opacity:1; animation:kb 5.4s ease-out both; }
+  @keyframes kb { from { transform:scale(1.004); } to { transform:scale(1.075); } }
+  .galbar { position:absolute; left:0; bottom:0; height:2px; background:linear-gradient(90deg,#8E949D,#F4F6F9); width:0; }
+  .galbar.run { animation:gb 3.4s linear forwards; }
+  @keyframes gb { from { width:0 } to { width:100% } }
+  .galdot { width:6px; height:6px; border-radius:99px; background:#A8ADB5; opacity:.35; transition:all .3s; }
+  .galdot.on { opacity:1; width:18px; background:#F4F6F9; }
+  .galtag { background:rgba(10,10,11,.62); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+  @media (prefers-reduced-motion:reduce){ .gs.on{animation:none} .gs{transition:none} .galbar.run{animation:none} }
+  /* МОБІЛЬНІ ДРІБНИЦІ */
+  [id] { scroll-margin-top:92px; }
+  @media (max-width:640px){
+    .chip.rounded-full, .chip.rounded-lg { min-height:40px; display:inline-flex; align-items:center; }
+  }
+  button, a { -webkit-tap-highlight-color:rgba(200,205,213,.15); touch-action:manipulation; }
+  .lb { position:fixed; inset:0; z-index:60; background:rgba(6,6,8,.96); display:none; }
+  .lb.on { display:block; }
 </style>
 </head>
 <body class="font-body">
 
 <!-- ПРОМО-БАР -->
-<div class="bg-panel2 border-b border-line text-center text-[12px] sm:text-sm px-3 py-2">
-  <span class="text-dim">Зимовий розпродаж: знижки до</span>
-  <b class="chrome-text">−27%</b>
-  <span class="text-dim">+ металева чашка</span> <b class="text-silver">У ПОДАРУНОК</b>
-  <span class="text-dim">до «Максимуму». До кінця акції:</span>
-  <b id="timer" class="num text-silver">00:00:00</b>
+<div class="bg-panel2 border-b border-line text-center text-[12px] sm:text-sm px-3 py-2 leading-tight">
+  <span class="text-dim">Знижки до</span> <b class="chrome-text">−27%</b>
+  <span class="text-dim">+ чашка</span> <b class="text-silver">у подарунок</b>
+  <span class="hidden sm:inline text-dim">до «Максимуму»</span>
+  <span class="text-dim">·</span> <b id="timer" class="num text-silver">00:00:00</b>
 </div>
 
 <!-- ШАПКА -->
@@ -102,11 +122,9 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
       </div>
       <p class="mt-4 text-[11px] text-dim">*Крім термобілизни — це товар особистої гігієни, обміну не підлягає.</p>
     </div>
-    <div class="relative">
+    <div class="relative order-first lg:order-none">
       <div class="card rounded-2xl p-3 sm:p-5">
-        <div class="rounded-xl overflow-hidden ph-light aspect-[4/5] sm:aspect-[5/5]">
-          <img id="heroImg" src="/assets/img/gear/hero-black.webp" alt="Зимовий чоловічий комплект, чорний" class="w-full h-full object-contain" width="1000" height="1000">
-        </div>
+        <div class="gal rounded-xl overflow-hidden ph-light aspect-[4/5] sm:aspect-square" data-gal="hero" aria-label="Фото зимових комплектів"></div>
         <div class="mt-4 flex items-center justify-between gap-3">
           <div class="text-xs text-dim">Доступні кольори</div>
           <div class="flex gap-2" id="heroColors">
@@ -163,9 +181,7 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
         <h3 class="text-xl font-bold text-white">Базовий <span class="text-dim">(3 в 1)</span></h3>
         <span class="chrome text-ink text-[11px] font-bold px-2 py-1 rounded">−26%</span>
       </div>
-      <div class="rounded-xl overflow-hidden ph aspect-square mt-4">
-        <img class="setimg w-full h-full object-contain" data-black="/assets/img/gear/set3-black.webp" data-olive="/assets/img/gear/set3-olive.webp" src="/assets/img/gear/set3-black.webp" alt="Комплект 3 в 1: шапка, баф, рукавиці" width="1000" height="1000">
-      </div>
+      <div class="gal rounded-xl overflow-hidden ph-light aspect-square mt-4" data-gal="3" aria-label="Комплект 3 в 1: шапка, баф, рукавиці"></div>
       <ul class="mt-5 space-y-2 text-sm text-silver">
         <li class="flex gap-2"><span class="text-dim">✓</span> Шапка флісова</li>
         <li class="flex gap-2"><span class="text-dim">✓</span> Баф (шарф-труба)</li>
@@ -191,9 +207,7 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
         <h3 class="text-xl font-bold text-white">Доповнений <span class="text-dim">(4 в 1)</span></h3>
         <span class="chrome text-ink text-[11px] font-bold px-2 py-1 rounded">−25%</span>
       </div>
-      <div class="rounded-xl overflow-hidden ph aspect-square mt-4">
-        <img class="setimg w-full h-full object-contain" data-black="/assets/img/gear/set4-black.webp" data-olive="/assets/img/gear/set4-olive.webp" src="/assets/img/gear/set4-black.webp" alt="Комплект 4 в 1: балаклава, шапка, баф, рукавиці" width="1000" height="1000">
-      </div>
+      <div class="gal rounded-xl overflow-hidden ph-light aspect-square mt-4" data-gal="4" aria-label="Комплект 4 в 1: балаклава, шапка, баф, рукавиці"></div>
       <ul class="mt-5 space-y-2 text-sm text-silver">
         <li class="flex gap-2"><span class="text-dim">✓</span> Балаклава флісова</li>
         <li class="flex gap-2"><span class="text-dim">✓</span> Шапка флісова</li>
@@ -219,9 +233,7 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
         <h3 class="text-xl font-bold text-white">Максимум <span class="text-dim">(8 в 1)</span></h3>
         <span class="chrome text-ink text-[11px] font-bold px-2 py-1 rounded whitespace-nowrap">−25% + ПОДАРУНОК</span>
       </div>
-      <div class="rounded-xl overflow-hidden ph aspect-square mt-4">
-        <img class="setimg w-full h-full object-contain" data-black="/assets/img/gear/set8-black.webp" data-olive="/assets/img/gear/set8-olive.webp" src="/assets/img/gear/set8-black.webp" alt="Комплект 8 в 1: термобілизна, шапка, баф, рукавиці, шкарпетки, чашка" width="1000" height="1000">
-      </div>
+      <div class="gal rounded-xl overflow-hidden ph-light aspect-square mt-4" data-gal="8" aria-label="Комплект 8 в 1: термобілизна, шапка, баф, рукавиці, шкарпетки, чашка"></div>
       <ul class="mt-5 space-y-2 text-sm text-silver">
         <li class="flex gap-2"><span class="text-dim">✓</span> Термобілизна на флісі</li>
         <li class="flex gap-2"><span class="text-dim">✓</span> Шапка + баф + рукавиці</li>
@@ -292,9 +304,29 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
 </section>
 
 <!-- ПОРІВНЯННЯ -->
+<!-- БІЛЬШЕ ФОТО -->
+<section id="photos" class="max-w-6xl mx-auto px-4 py-10 sm:py-14">
+  <h2 class="text-2xl sm:text-3xl font-bold text-white text-center">Більше фото</h2>
+  <p class="text-dim text-center mt-3 text-sm">Реальні фото комплектів від постачальника. Натисніть, щоб відкрити більше.</p>
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 mt-7" id="photoGrid">
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="0"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8b-2.webp" alt="Термобілизна, чорний" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Термобілизна, чорний</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="1"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8o-5.webp" alt="Термобілизна, олива" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Термобілизна, олива</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="2"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g3b-4.webp" alt="Шапка, чорний" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Шапка, чорний</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="3"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g3o-3.webp" alt="Шапка, олива" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Шапка, олива</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="4"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g4b-3.webp" alt="Баф, чорний" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Баф, чорний</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="5"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g4o-2.webp" alt="Баф, олива" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Баф, олива</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="6"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8b-5.webp" alt="Рукавиці, чорний" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Рукавиці, чорний</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="7"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8o-4.webp" alt="Рукавиці, олива" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Рукавиці, олива</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="8"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8b-4.webp" alt="Металева чашка 400 мл" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Металева чашка 400 мл</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="9"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8o-2.webp" alt="Зимові шкарпетки" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Зимові шкарпетки</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="10"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8b-3.webp" alt="Термокомплект у русі" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Термокомплект у русі</span></button>
+    <button type="button" class="pz card rounded-xl p-1.5 text-left" data-i="11"><span class="block ph-light rounded-lg overflow-hidden aspect-square"><img src="/assets/img/gear/g8o-6.webp" alt="Комплект олива, вид ззаду" class="w-full h-full object-contain" loading="lazy" decoding="async"></span><span class="block text-[11px] text-dim text-center py-1.5">Комплект олива, вид ззаду</span></button>
+  </div>
+</section>
+
 <section id="compare" class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
   <h2 class="text-2xl sm:text-3xl font-bold text-white text-center">Порівняйте комплектацію</h2>
-  <div class="card rounded-2xl mt-8 overflow-x-auto">
+  <div class="card rounded-2xl mt-8 overflow-x-auto hidden md:block">
     <table class="w-full text-sm min-w-[520px]">
       <thead>
         <tr class="text-left border-b border-line">
@@ -318,6 +350,33 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
           <td class="p-4 text-center head font-bold text-white num">1 949 грн</td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="md:hidden grid gap-3 mt-8">
+      <article class="card rounded-xl p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-white">Базовий · 3 в 1</h3>
+          <div class="text-right"><div class="head text-lg text-white num leading-none">949 грн</div><div class="text-[11px] text-dim line-through num">1 290 грн</div></div>
+        </div>
+        <ul class="mt-3 text-[13px]"><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Шапка</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Баф</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Рукавиці</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">Балаклава</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">Термобілизна</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">3 пари шкарпеток</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2"><span class="text-dim">Металева чашка 400 мл</span><span class="text-dim">—</span></li></ul>
+        <button type="button" data-order="3" class="btn-main w-full head font-bold py-3 rounded-xl mt-4 text-sm">Замовити</button>
+      </article>
+      <article class="card rounded-xl p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-white">Доповнений · 4 в 1</h3>
+          <div class="text-right"><div class="head text-lg text-white num leading-none">1 149 грн</div><div class="text-[11px] text-dim line-through num">1 549 грн</div></div>
+        </div>
+        <ul class="mt-3 text-[13px]"><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Шапка</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Баф</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Рукавиці</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Балаклава</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">Термобілизна</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">3 пари шкарпеток</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2"><span class="text-dim">Металева чашка 400 мл</span><span class="text-dim">—</span></li></ul>
+        <button type="button" data-order="4" class="btn-main w-full head font-bold py-3 rounded-xl mt-4 text-sm">Замовити</button>
+      </article>
+      <article class="card rounded-xl p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-white">Максимум · 8 в 1</h3>
+          <div class="text-right"><div class="head text-lg text-white num leading-none">1 949 грн</div><div class="text-[11px] text-dim line-through num">2 590 грн</div></div>
+        </div>
+        <ul class="mt-3 text-[13px]"><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Шапка</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Баф</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Рукавиці</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-dim">Балаклава</span><span class="text-dim">—</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">Термобілизна</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2 border-b border-line/50"><span class="text-silver">3 пари шкарпеток</span><span class="text-white">✓</span></li><li class="flex items-center justify-between gap-3 py-2"><span class="text-silver">Металева чашка 400 мл</span><b class="chrome-text">Подарунок</b></li></ul>
+        <button type="button" data-order="8" class="btn-main w-full head font-bold py-3 rounded-xl mt-4 text-sm">Замовити</button>
+      </article>
   </div>
 </section>
 
@@ -394,8 +453,14 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
 </footer>
 
 <!-- МОБІЛЬНА КНОПКА -->
-<div class="lg:hidden fixed bottom-0 inset-x-0 z-30 p-3 bg-ink/95 backdrop-blur border-t border-line" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom))">
-  <a href="#sets" class="btn-main block text-center head font-bold py-3.5 rounded-xl">Обрати комплект зі знижкою</a>
+<div class="lg:hidden fixed bottom-0 inset-x-0 z-30 px-3 pt-2.5 bg-ink/95 backdrop-blur border-t border-line" style="padding-bottom:calc(.7rem + env(safe-area-inset-bottom))">
+  <div class="flex items-center gap-3">
+    <div class="min-w-0 shrink-0">
+      <div id="barName" class="text-[11px] text-dim leading-tight">Хіт продажів</div>
+      <div id="barPrice" class="head text-lg text-white num leading-none">1 149 грн</div>
+    </div>
+    <button type="button" id="barBtn" data-order="4" class="btn-main flex-1 head font-bold py-3.5 rounded-xl text-[13px]">Замовити зі знижкою</button>
+  </div>
 </div>
 <div class="lg:hidden h-20"></div>
 
@@ -468,6 +533,18 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
   </div>
 </div>
 
+
+<!-- ЛАЙТБОКС -->
+<div id="lb" class="lb">
+  <button type="button" id="lbClose" class="absolute top-3 right-3 z-10 text-silver text-3xl leading-none px-3 py-1">&times;</button>
+  <button type="button" id="lbPrev" class="absolute left-1 top-1/2 -translate-y-1/2 z-10 text-silver text-4xl px-3 py-2">&#8249;</button>
+  <button type="button" id="lbNext" class="absolute right-1 top-1/2 -translate-y-1/2 z-10 text-silver text-4xl px-3 py-2">&#8250;</button>
+  <div class="absolute inset-0 flex items-center justify-center p-4">
+    <img id="lbImg" src="" alt="" class="max-h-[80vh] max-w-full object-contain rounded-xl bg-[#EDEFF2]">
+  </div>
+  <div id="lbCap" class="absolute bottom-6 inset-x-0 text-center text-sm text-dim px-6"></div>
+</div>
+
 <script>
 (function () {
   var LEADS_URL = 'https://script.google.com/macros/s/AKfycbxV8jAtsjSV5_v5c-Ut88A3b4ymgJSWugq5SjGMv-I1SX_I65oECgysxCKZsab6ERq4/exec';
@@ -496,9 +573,7 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
   /* ---------- колір: герой + картки ---------- */
   function paintColor(color) {
     state.color = color;
-    $$('.setimg').forEach(function (img) { img.src = img.dataset[color]; });
-    $('#heroImg').src = '/assets/img/gear/hero-' + color + '.webp';
-    $('#heroImg').alt = 'Зимовий чоловічий комплект, ' + COLOR[color].toLowerCase();
+    buildGals();
     $$('[data-color]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.color === color ? 'true' : 'false'); });
     $$('[data-hero]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hero === color ? 'true' : 'false'); });
     paintSizes();
@@ -521,7 +596,6 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
     var h = e.target.closest('[data-hero]'); if (h) { paintColor(h.dataset.hero); return; }
     var s = e.target.closest('#sizes button'); if (s && !s.disabled) { state.size = s.dataset.size; paintSizes(); return; }
   });
-  paintColor('black');
 
   /* ---------- модалка замовлення ---------- */
   function total() {
@@ -644,6 +718,124 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
     }, { rootMargin: '0px 0px -40px 0px' });
     $$('.fade-up').forEach(function (el) { io.observe(el); });
   } else { $$('.fade-up').forEach(function (el) { el.classList.add('in'); }); }
+
+
+  /* ---------- анімовані галереї ---------- */
+  var GAL = {
+    '3':    { black:['g3b-1','g3b-4','g3b-2','g3b-3'],                     olive:['g3o-1','g3o-3','g3o-4','g3o-2'] },
+    '4':    { black:['g4b-1','g4b-4','g4b-3','g4b-2'],                     olive:['g4o-1','g4o-2','g4o-4','g4o-3'] },
+    '8':    { black:['g8b-1','g8b-2','g8b-3','g8b-4','g8b-6','g8b-5'],     olive:['g8o-1','g8o-5','g8o-6','g8o-3','g8o-2','g8o-4'] },
+    'hero': { black:['g8b-2','g4b-1','g8b-1','g3b-4','g8b-4'],             olive:['g8o-5','g4o-1','g8o-1','g3o-3','g8o-2'] }
+  };
+  var GALALT = { '3':'Комплект 3 в 1', '4':'Комплект 4 в 1', '8':'Комплект 8 в 1', 'hero':'Зимовий комплект' };
+  var gals = [];
+  var slow = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function galShow(g, i) {
+    i = (i + g.imgs.length) % g.imgs.length;
+    g.imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); });
+    g.dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    g.tag.textContent = (i + 1) + ' / ' + g.imgs.length;
+    g.i = i;
+    if (!slow) { g.bar.classList.remove('run'); void g.bar.offsetWidth; g.bar.classList.add('run'); }
+  }
+  function buildGals() {
+    gals = [];
+    $$('[data-gal]').forEach(function (el) {
+      var key = el.dataset.gal, list = GAL[key][state.color];
+      el.innerHTML = '';
+      var imgs = list.map(function (n, i) {
+        var im = document.createElement('img');
+        im.className = 'gs' + (i === 0 ? ' on' : '');
+        im.src = '/assets/img/gear/' + n + '.webp';
+        im.alt = GALALT[key] + ' — фото ' + (i + 1);
+        im.loading = (key === 'hero' && i === 0) ? 'eager' : 'lazy';
+        if (key === 'hero' && i === 0) im.fetchPriority = 'high';
+        im.decoding = 'async'; im.draggable = false; im.width = 760; im.height = 760;
+        el.appendChild(im); return im;
+      });
+      var bar = document.createElement('i'); bar.className = 'galbar' + (slow ? '' : ' run'); el.appendChild(bar);
+      var dots = document.createElement('div');
+      dots.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10';
+      list.forEach(function (_, i) { var d = document.createElement('i'); d.className = 'galdot' + (i === 0 ? ' on' : ''); dots.appendChild(d); });
+      el.appendChild(dots);
+      var tag = document.createElement('span');
+      tag.className = 'galtag absolute top-2 right-2 text-[11px] text-silver px-2 py-1 rounded-md z-10 num';
+      tag.textContent = '1 / ' + list.length;
+      el.appendChild(tag);
+      var g = { el: el, imgs: imgs, dots: [].slice.call(dots.children), tag: tag, bar: bar, i: 0, vis: true, hold: 0 };
+      if (!el._bound) {
+        el._bound = true;
+        var x0 = null, y0 = null;
+        el.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        el.addEventListener('touchend', function (e) {
+          if (x0 === null) return;
+          var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+          if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
+            var gg = el._g; gg.hold = Date.now() + 9000; galShow(gg, gg.i + (dx < 0 ? 1 : -1));
+          }
+          x0 = null;
+        }, { passive: true });
+        el.addEventListener('click', function () { var gg = el._g; gg.hold = Date.now() + 9000; galShow(gg, gg.i + 1); });
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (en) { en.forEach(function (x) { el._g.vis = x.isIntersecting; }); }, { threshold: 0.25 }).observe(el);
+        }
+      }
+      el._g = g; gals.push(g);
+    });
+  }
+  setInterval(function () {
+    if (slow || document.hidden) return;
+    var now = Date.now();
+    gals.forEach(function (g) { if (g.vis && now > g.hold) galShow(g, g.i + 1); });
+  }, 3400);
+  buildGals();
+  paintColor('black');
+
+  /* ---------- лайтбокс ---------- */
+  (function () {
+    var grid = $('#photoGrid'); if (!grid) return;
+    var items = $$('.pz', grid).map(function (b) { var im = b.querySelector('img'); return { src: im.src, alt: im.alt }; });
+    var cur = 0;
+    function open(i) {
+      cur = (i + items.length) % items.length;
+      $('#lbImg').src = items[cur].src; $('#lbImg').alt = items[cur].alt;
+      $('#lbCap').textContent = items[cur].alt + '  ·  ' + (cur + 1) + ' / ' + items.length;
+      $('#lb').classList.add('on'); document.body.style.overflow = 'hidden';
+    }
+    function close() { $('#lb').classList.remove('on'); document.body.style.overflow = ''; }
+    grid.addEventListener('click', function (e) { var b = e.target.closest('.pz'); if (b) open(+b.dataset.i); });
+    $('#lbClose').addEventListener('click', close);
+    $('#lbPrev').addEventListener('click', function () { open(cur - 1); });
+    $('#lbNext').addEventListener('click', function () { open(cur + 1); });
+    $('#lb').addEventListener('click', function (e) { if (e.target.id === 'lb') close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!$('#lb').classList.contains('on')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') open(cur + 1);
+      if (e.key === 'ArrowLeft') open(cur - 1);
+    });
+    var sx = null;
+    $('#lb').addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    $('#lb').addEventListener('touchend', function (e) {
+      if (sx === null) return; var dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) open(cur + (dx < 0 ? 1 : -1)); sx = null;
+    }, { passive: true });
+  })();
+
+  /* ---------- мобільна панель: показує комплект, який на екрані ---------- */
+  (function () {
+    var btn = $('#barBtn'); if (!btn || !('IntersectionObserver' in window)) return;
+    var LBL = { '3': ['Базовий 3 в 1', '949 грн'], '4': ['Хіт продажів · 4 в 1', '1 149 грн'], '8': ['Максимум 8 в 1 + подарунок', '1 949 грн'] };
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        var k = x.target.dataset.card; if (!LBL[k]) return;
+        btn.dataset.order = k; $('#barName').textContent = LBL[k][0]; $('#barPrice').textContent = LBL[k][1];
+      });
+    }, { threshold: 0.45 });
+    $$('[data-card]').forEach(function (el) { io.observe(el); });
+  })();
 
   if (window.fbq) fbq('track', 'ViewContent', { content_ids: ['set4'], content_type: 'product', value: 1149, currency: 'UAH' });
 })();
