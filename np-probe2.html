@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>np probe2</title><pre id="o">running…</pre>
+<script>
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s;
+async function s(q){
+  try{const r=await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({apiKey:'',modelName:'Address',calledMethod:'searchSettlements',methodProperties:{CityName:q,Limit:'20',Page:'1'}})});
+  const j=await r.json();const a=(j.data&&j.data[0]&&j.data[0].Addresses)||[];
+  log(q+' ok='+j.success+' err='+JSON.stringify(j.errors)+' warn='+JSON.stringify(j.warnings)+' total='+(j.data&&j.data[0]&&j.data[0].TotalCount)+' :: '+a.slice(0,4).map(x=>x.Present+' [dc='+(x.DeliveryCity||'-')+' wh='+x.Warehouses+']').join(' | '));}
+  catch(e){log(q+' FAIL '+e);}
+}
+(async()=>{for(const q of ['львів','Львів','льві','ль','одеса','харків','дніпро','запоріжжя','івано-франківськ','кривий ріг','тернопіль','ужгород','біла церква','вінниця','полтава','чернігів','суми','луцьк','рівне','житомир','черкаси','кропивницький','миколаїв','херсон','хмельницький','чернівці','бровари','ірпінь','буча']) await s(q); log('DONE');})();
+</script>
