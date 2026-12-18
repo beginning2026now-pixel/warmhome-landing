@@ -908,7 +908,7 @@ async function npWarehouses(cityRef, q) {
 }
 function acSetup(id, opts) {
   const inp = $('#' + id), list = $('#' + id + 'List');
-  let items = [], active = -1, seq = 0, timer = 0;
+  let items = [], active = -1, seq = 0, timer = 0, focused = false;
   const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); active = -1; };
   const note = t => { items = []; list.innerHTML = `<li class="ac-note" aria-disabled="true">${esc(t)}</li>`; list.hidden = false; inp.setAttribute('aria-expanded', 'true'); };
   const paint = () => $$('li[data-i]', list).forEach((li, k) => li.setAttribute('aria-selected', String(k === active)));
@@ -923,12 +923,12 @@ function acSetup(id, opts) {
     const q = norm(inp.value), my = ++seq;
     if (opts.blocked && opts.blocked()) return note(opts.blocked());
     if (q.length < opts.min) return close();
-    try { const arr = await opts.load(q); if (my === seq && (force === true || document.activeElement === inp)) show(arr); }
-    catch (e) { if (my === seq) close(); }
+    try { const arr = await opts.load(q); if (my === seq && (force === true || focused || document.activeElement === inp)) show(arr); }
+    catch (e) { if (my === seq) { if (focused || document.activeElement === inp) note('Довідник Нової Пошти зараз не відповідає. Введіть назву повністю'); else close(); } }
   };
   inp.addEventListener('input', () => { opts.clear(); clearTimeout(timer); timer = setTimeout(run, 250); });
-  inp.addEventListener('focus', () => { if (!opts.picked()) run(); });
-  inp.addEventListener('blur', () => setTimeout(close, 200));
+  inp.addEventListener('focus', () => { focused = true; if (!opts.picked()) run(); });
+  inp.addEventListener('blur', () => { focused = false; setTimeout(close, 200); });
   inp.addEventListener('keydown', e => {
     if (list.hidden || !items.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; paint(); const li = $('#' + id + 'o' + active); li && li.scrollIntoView({ block: 'nearest' }); }
