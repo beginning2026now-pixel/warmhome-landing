@@ -195,6 +195,32 @@ ul{margin:0;padding:0;list-style:none}
 .radio{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:15px}
 .radio input{width:20px;height:20px;accent-color:#D8DBE0;margin:0}
 .radio:has(input:checked){border-color:var(--ink);background:#1E2126}
+/* «З цим набором також купують» — шкарпетки 36–41 */
+.xs-card{display:grid;gap:16px;padding:14px;margin-top:24px}
+.xs-pic{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#EDEFF2}
+.xs-pic img{width:100%;height:100%;object-fit:contain}
+.xs-size{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--white);font-size:14px;font-weight:600}
+.xs-card h3{margin-top:10px;font-size:clamp(21px,5.8vw,28px)}
+.xs-sub{margin-top:4px;color:var(--dim);font-size:15px}
+.xs-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+.xs-price b{font-family:var(--head);font-size:34px;line-height:1;color:var(--white)}
+.xs-price span{color:var(--dim);font-size:15px}
+.xs-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.xs-chip{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;font-size:15px;color:var(--ink);line-height:1.2}
+.xs-chip b{display:block;font-weight:600;color:var(--white)}
+.xs-chip small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.xs-chip .sw{flex:0 0 22px;height:22px}
+.xs-chip[aria-pressed="true"]{border-color:#C8CDD5;box-shadow:inset 0 0 0 1px #C8CDD5;background:var(--panel2)}
+.xs-feat{display:grid;gap:8px;margin-top:16px;font-size:15px}
+.xs-feat li{position:relative;padding-left:22px}
+.xs-feat li::before{content:"✓";position:absolute;left:0;color:var(--ok)}
+.xs-add.on{background:var(--panel2);color:var(--ok);border:1px solid var(--ok)}
+.xs-go{margin-top:10px}
+.xs-sum{margin-top:10px}
+.xs-sum .rm{flex:0 0 48px;height:48px;border:1px solid var(--line2);border-radius:12px;color:var(--dim);font-size:18px}
+.xs-offer{margin-top:10px;font-size:15px}
+@media (min-width:900px){ .xs-card{grid-template-columns:1fr 1fr;gap:28px;padding:20px;align-items:start} }
+
 .total{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .total span{color:var(--dim);font-size:15px}
 .total b{font-family:var(--head);font-size:clamp(26px,7.5vw,32px);color:var(--white);line-height:1;white-space:nowrap}
@@ -413,6 +439,40 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   </div>
 </section>
 
+<!-- 7а. З ЦИМ НАБОРОМ ТАКОЖ КУПУЮТЬ — тільки жіночий розділ: шкарпетки 36–41 (4ZWS01 / 4ZWS04 / 4ZWS03 / 4ZWS05) -->
+<section class="sec" id="xsell" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-h">З цим набором <span class="chrome-text">також купують</span></h2>
+    <p class="sec-p">Теплі жіночі шкарпетки 36–41 приїдуть разом із комплектом 4в1 — однією посилкою.</p>
+
+    <article class="card xs-card">
+      <!-- Фото для кожного кольору — у CONFIG.addon.variants (photos) -->
+      <div class="xs-pic" id="xsPic"></div>
+      <div>
+        <span class="xs-size">Жіночий розмір 36–41</span>
+        <h3>Жіночі зимові махрові високі шкарпетки</h3>
+        <p class="xs-sub">Набір 4 пари · жіночий розмір 36–41</p>
+        <div class="xs-price"><b>299 грн</b><span>за набір із 4 пар</span></div>
+        <p class="stock" id="xsStock"></p>
+
+        <p class="lbl-s">Колір</p>
+        <div class="xs-chips" id="xsChips" role="group" aria-label="Колір шкарпеток"></div>
+
+        <ul class="xs-feat">
+          <li>М’яка махрова середина — тепло й комфорт у холод</li>
+          <li>Висока модель добре закриває щиколотку</li>
+          <li>Еластичний матеріал — зручна посадка</li>
+          <li>Вишивка з українською символікою</li>
+          <li>Склад: 85% бавовна, 10% поліамід, 5% еластан</li>
+        </ul>
+
+        <button type="button" class="btn btn-main w100 xs-add" id="xsAdd" style="margin-top:18px">Додати до замовлення • 299 грн</button>
+        <a href="#order" class="btn btn-ghost w100 xs-go" id="xsGo" data-cta="xsell" hidden>Перейти до оформлення ↓</a>
+      </div>
+    </article>
+  </div>
+</section>
+
 <!-- 8. ФОРМА ЗАМОВЛЕННЯ -->
 <section class="sec order" id="order">
   <div class="wrap">
@@ -433,6 +493,16 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
         <p class="lbl-s">Колір</p>
         <div class="colors" data-colors></div>
         <p class="stock" data-stock></p>
+        <!-- супутній товар (жіночий розділ), з’являється після «Додати до замовлення» -->
+        <div class="sum xs-sum" id="xsSum" hidden>
+          <div class="pic"><img id="xsSumImg" src="" alt=""></div>
+          <div style="flex:1;min-width:0">
+            <b>Жіночі махрові шкарпетки 36–41, 4 пари</b>
+            <small id="xsSumColor">—</small>
+          </div>
+          <button type="button" class="rm" id="xsRemove" aria-label="Прибрати шкарпетки із замовлення" title="Прибрати">✕</button>
+        </div>
+        <button type="button" class="btn btn-ghost w100 xs-offer" id="xsOffer">+ Шкарпетки 36–41, 4 пари — 299 грн</button>
 
         <div class="fld">
           <label for="fName">Ім’я</label>
@@ -454,10 +524,10 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 
         <div class="total">
           <span>До сплати при отриманні</span>
-          <div><s>1 490 грн</s><b>999 грн</b></div>
+          <div><s id="totOld">1 490 грн</s><b id="totNow">999 грн</b></div>
         </div>
 
-        <button type="submit" class="btn btn-main w100" id="submit" style="margin-top:16px;font-size:16px">Оформити замовлення за 999 грн</button>
+        <button type="submit" class="btn btn-main w100" id="submit" style="margin-top:16px;font-size:16px">Замовити за 999 грн</button>
         <p class="fine">Натискаючи кнопку, ви погоджуєтесь з <button type="button" class="linkbtn" style="font-size:12px" data-doc="privacy">політикою конфіденційності</button>.</p>
       </form>
 
@@ -518,7 +588,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <div class="bar" id="bar" aria-hidden="true">
   <span class="sw" id="barSw"></span>
   <span class="bar-lbl" id="barLbl">Чорний</span>
-  <a href="#order" class="btn btn-main" data-cta="bar" tabindex="-1">Замовити • 999 грн</a>
+  <a href="#order" class="btn btn-main" data-cta="bar" tabindex="-1" id="barBtn">Замовити • 999 грн</a>
 </div>
 
 <!-- ДОКУМЕНТИ -->
@@ -552,6 +622,22 @@ const CONFIG = {
         olive: { name: 'Олива', sku: 'WBGBH02', swatch: '#4B5320', inStock: true,
           photos: ['/assets/img/4v1-women/wbgbh02-1.webp', '/assets/img/4v1-women/wbgbh02-2.webp', '/assets/img/4v1-women/wbgbh02-3.webp', '/assets/img/4v1-women/wbgbh02-4.webp', '/assets/img/4v1-women/wbgbh02-5.webp'] }
       }
+    }
+  },
+  // «З цим набором також купують» — тільки для жіночого розділу. Фото з карток Moorens-Drop.
+  addon: {
+    title: 'Жіночі зимові махрові високі шкарпетки (набір 4 пари, розмір 36–41)',
+    short: 'Жіночі махрові шкарпетки 36–41, 4 пари',
+    price: 299,
+    variants: {
+      black: { name: 'Чорний', sku: '4ZWS01', swatch: '#15171B', inStock: true,
+        photos: ['/assets/img/socks-women/4zws01-1.webp', '/assets/img/socks-women/4zws01-2.webp', '/assets/img/socks-women/4zws01-3.webp'] },
+      olive: { name: 'Олива', sku: '4ZWS04', swatch: '#4B5320', inStock: true,
+        photos: ['/assets/img/socks-women/4zws04-1.webp', '/assets/img/socks-women/4zws04-2.webp', '/assets/img/socks-women/4zws04-3.webp'] },
+      grey: { name: 'Сірий', sku: '4ZWS03', swatch: '#6B7078', inStock: true,
+        photos: ['/assets/img/socks-women/4zws03-1.webp', '/assets/img/socks-women/4zws03-2.webp', '/assets/img/socks-women/4zws03-3.webp'] },
+      mix: { name: 'Мікс', note: 'чорний, олива, сірий, синій', sku: '4ZWS05', swatch: 'conic-gradient(#15171B 0 25%,#4B5320 0 50%,#6B7078 0 75%,#1F2E5A 0)', inStock: true,
+        photos: ['/assets/img/socks-women/4zws05-1.webp', '/assets/img/socks-women/4zws05-2.webp', '/assets/img/socks-women/4zws05-3.webp'] }
     }
   },
   // Реальні відгуки покупців. Поки масив порожній — блоки відгуків приховані.
@@ -674,6 +760,48 @@ phone.addEventListener('input', () => { phone.value = maskPhone(phone.value); ph
 phone.addEventListener('focus', () => { if (!phone.value.trim()) phone.value = '+380 '; });
 $('#fName').addEventListener('input', () => { $('#fName').classList.remove('bad'); $('#nameErr').classList.remove('on'); });
 
+/* ---------- «З цим набором також купують»: шкарпетки 36–41 ---------- */
+const AD = CONFIG.addon;
+const xs = { pick: 'black', added: false };
+const xsV = () => AD.variants[xs.pick];
+const xsLabel = v => v.note ? `${v.name} (${v.note})` : v.name;
+const total = () => CONFIG.price + (xs.added ? AD.price : 0);
+function paintAddon() {
+  const v = xsV();
+  $('#xsChips').innerHTML = Object.entries(AD.variants).map(([k, x]) =>
+    `<button type="button" class="xs-chip" data-xs="${k}" aria-pressed="${k === xs.pick}"><span class="sw" style="background:${x.swatch}"></span><span><b>${esc(x.name)}</b><small>• ${esc(x.sku)}${x.note ? ' · ' + esc(x.note) : ''}</small></span></button>`).join('');
+  $('#xsPic').innerHTML = v.photos[0]
+    ? `<img src="${esc(v.photos[0])}" alt="Жіночі махрові шкарпетки 36–41, ${esc(xsLabel(v))}, арт. ${esc(v.sku)}" loading="lazy" decoding="async">`
+    : `<div class="ph">Фото: шкарпетки 36–41, ${esc(v.name.toLowerCase())} (арт. ${esc(v.sku)})</div>`;
+  const st = $('#xsStock'); st.classList.toggle('no', !v.inStock);
+  st.textContent = v.inStock ? `✓ В наявності — ${v.name.toLowerCase()}, арт. ${v.sku}` : `${v.name} (арт. ${v.sku}): тимчасово немає`;
+  const add = $('#xsAdd'); add.classList.toggle('on', xs.added); add.disabled = !v.inStock;
+  add.textContent = xs.added ? `✓ Додано: ${v.name} • ${v.sku} — прибрати` : 'Додати до замовлення • 299 грн';
+  $('#xsGo').hidden = !xs.added;
+  // форма замовлення
+  $('#xsSum').hidden = !xs.added; $('#xsOffer').hidden = xs.added;
+  $('#xsSumColor').textContent = `Колір: ${xsLabel(v)} · арт. ${v.sku} · ${fmt(AD.price)} грн`;
+  const im = $('#xsSumImg'); if (v.photos[0]) { im.src = v.photos[0]; im.alt = `Шкарпетки 36–41, ${v.name}`; }
+  // суми
+  const t = fmt(total()) + ' грн';
+  $('#totNow').textContent = t;
+  $('#totOld').textContent = fmt(CONFIG.oldPrice + (xs.added ? AD.price : 0)) + ' грн';
+  if (!$('#submit').disabled) $('#submit').textContent = 'Замовити за ' + t;
+  $('#barBtn').textContent = 'Замовити • ' + t;
+}
+function setAddon(on) {
+  if (on && !xsV().inStock) return;
+  xs.added = on; paintAddon();
+  if (on) track('AddToCart', { content_ids: [xsV().sku], value: AD.price });
+}
+document.addEventListener('click', e => {
+  const ch = e.target.closest('[data-xs]'); if (ch) { xs.pick = ch.dataset.xs; paintAddon(); return; }
+  if (e.target.closest('#xsAdd')) { setAddon(!xs.added); return; }
+  if (e.target.closest('#xsOffer')) { setAddon(true); return; }
+  if (e.target.closest('#xsRemove')) { setAddon(false); return; }
+});
+paintAddon();
+
 /* ---------- відправка заявки ---------- */
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -687,13 +815,17 @@ $('#form').addEventListener('submit', async e => {
 
   const l = L(), c = C();
   const ship = ($('input[name=ship]:checked') || {}).value || 'Нова Пошта';
-  const order = { id: 'WG' + Date.now().toString().slice(-6), name, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: CONFIG.price };
+  const v = xsV(), sum = total();
+  const addonLine = xs.added ? `${AD.title} — ${xsLabel(v)} (арт. ${v.sku}), ${fmt(AD.price)} грн` : '';
+  const order = { id: 'WG' + Date.now().toString().slice(-6), name, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: sum };
   const text = [
     'НОВЕ ЗАМОВЛЕННЯ 4в1 №' + order.id,
     'Лінійка: ' + l.tab,
     'Товар: ' + l.product,
     'Колір: ' + c.name + ' (арт. ' + c.sku + ')',
-    'Ціна: ' + fmt(CONFIG.price) + ' грн, оплата при отриманні',
+    'Ціна комплекту: ' + fmt(CONFIG.price) + ' грн',
+    ...(xs.added ? ['Супутній товар (жіночий розділ): ' + addonLine] : []),
+    'Разом до сплати: ' + fmt(sum) + ' грн, оплата при отриманні',
     'Доставка: ' + ship,
     "Ім'я: " + name,
     'Телефон: ' + order.phone
@@ -706,26 +838,29 @@ $('#form').addEventListener('submit', async e => {
       body: JSON.stringify({
         text, page: location.href,
         fields: { type: 'Замовлення 4в1 — ' + l.tab, name, phone: order.phone, city: '', warehouse: '', message: 'Доставка: ' + ship,
-          product: l.product + ' — ' + c.name + ' (' + c.sku + ')', price: CONFIG.price, utm: location.search, orderId: order.id, sku: c.sku, line: state.line }
+          product: l.product + ' — ' + c.name + ' (' + c.sku + ')' + (xs.added ? ' + ' + AD.short + ' — ' + xsLabel(v) + ' (' + v.sku + ')' : ''),
+          price: sum, utm: location.search, orderId: order.id, sku: c.sku, line: state.line,
+          addon: addonLine, addonSku: xs.added ? v.sku : '', addonPrice: xs.added ? AD.price : 0 }
       })
     });
   } catch (err) { /* заявку все одно показуємо як прийняту */ }
-  track('Lead', { content_ids: [c.sku] });
+  track('Lead', { content_ids: xs.added ? [c.sku, v.sku] : [c.sku], value: sum });
 
   $('#doneBox').innerHTML =
     `<div><span>Замовлення</span><b>№${esc(order.id)}</b></div>` +
     `<div><span>Комплект</span><b>${esc(l.tab)} 4в1</b></div>` +
     `<div><span>Колір</span><b>${esc(c.name)} · ${esc(c.sku)}</b></div>` +
+    (xs.added ? `<div><span>Шкарпетки 36–41</span><b>${esc(v.name)} · ${esc(v.sku)}</b></div>` : '') +
     `<div><span>Доставка</span><b>${esc(ship)}</b></div>` +
     `<div><span>Телефон</span><b>${esc(maskPhone(order.phone))}</b></div>` +
-    `<div><span>До сплати</span><b>${fmt(CONFIG.price)} грн</b></div>`;
+    `<div><span>До сплати</span><b>${fmt(sum)} грн</b></div>`;
   $('#form').hidden = true; $('#done').hidden = false;
-  btn.disabled = false; btn.textContent = 'Оформити замовлення за 999 грн';
+  btn.disabled = false; btn.textContent = 'Замовити за ' + fmt(sum) + ' грн';
   $('#order').scrollIntoView({ behavior: 'smooth' });
 });
 $('#again').addEventListener('click', () => {
   $('#form').reset(); phone.value = '+380 ';
-  $('#done').hidden = true; $('#form').hidden = false; render();
+  $('#done').hidden = true; $('#form').hidden = false; xs.added = false; render(); paintAddon();
 });
 
 /* ---------- документи ---------- */
