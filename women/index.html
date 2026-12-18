@@ -274,6 +274,11 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 /* нижня панель */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,11,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .3s ease}
 .bar.on{transform:none}
+/* кнопка «вгору» */
+.toTop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:31;width:46px;height:46px;border-radius:50%;background:rgba(21,23,27,.92);border:1px solid var(--line2);color:var(--ink);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,bottom .3s ease;pointer-events:none}
+.toTop.on{opacity:1;transform:none;pointer-events:auto}
+.toTop.raised{bottom:calc(88px + env(safe-area-inset-bottom))}
+.toTop svg{width:20px;height:20px}
 .bar .sw{flex:0 0 22px;height:22px}
 .bar-lbl{flex:0 0 auto;max-width:92px;font-size:12px;line-height:1.25;color:var(--dim)}
 .bar-lbl b{display:block;color:var(--white);font-size:13px}
@@ -310,6 +315,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   .steps{grid-template-columns:repeat(3,1fr)}
   .step{flex-direction:column}
   .bar{display:none}
+  .toTop,.toTop.raised{right:28px;bottom:28px;width:52px;height:52px}
   footer{padding-bottom:36px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -317,6 +323,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   .btn-main::after{animation:none}
   .fade{opacity:1;transform:none;transition:none}
   .bar{transition:none}
+  .toTop{transition:none}
 }
 </style>
 </head>
@@ -640,6 +647,10 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   <span class="bar-lbl" id="barLbl">Чорний</span>
   <a href="#order" class="btn btn-main" data-cta="bar" tabindex="-1" id="barBtn">Замовити • 999 грн</a>
 </div>
+
+<button type="button" class="toTop" id="toTop" aria-label="Нагору" tabindex="-1" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 
 <!-- ДОКУМЕНТИ -->
 <div class="modal" id="modal" hidden>
@@ -1181,7 +1192,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hid
 
 /* ---------- нижня панель: після першого екрана, ховається біля форми ---------- */
 const bar = $('#bar'); let pastHero = false, nearForm = false;
-const paintBar = () => { const on = pastHero && !nearForm; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); $('a', bar).tabIndex = on ? 0 : -1; };
+const toTop = $('#toTop');
+const paintBar = () => { const on = pastHero && !nearForm; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); $('a', bar).tabIndex = on ? 0 : -1; toTop.classList.toggle('raised', on); };
 if ('IntersectionObserver' in window) {
   const heroObs = new IntersectionObserver(en => { const x = en[0]; pastHero = !x.isIntersecting && x.boundingClientRect.top < 0; paintBar(); });
   heroObs.observe($('#heroCta'));
@@ -1193,6 +1205,24 @@ if ('IntersectionObserver' in window) {
 
 // кнопки «Чоловічі комплекти» зберігають UTM-мітки реклами
 $$('[data-to-men]').forEach(a => { try { const q = new URLSearchParams(location.search); q.delete('color'); q.delete('line'); const qs = q.toString(); if (qs) a.href = '/?' + qs; } catch (e) {} });
+/* ---------- кнопка «вгору» ---------- */
+(() => {
+  let tick = false;
+  const paintTop = () => {
+    const on = (window.pageYOffset || document.documentElement.scrollTop) > 700;
+    toTop.classList.toggle('on', on);
+    toTop.setAttribute('aria-hidden', String(!on));
+    toTop.tabIndex = on ? 0 : -1;
+    tick = false;
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(paintTop); } }, { passive: true });
+  toTop.addEventListener('click', () => {
+    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { window.scrollTo({ top: 0, behavior: slow ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  });
+  paintTop();
+})();
+
 $('#yr').textContent = new Date().getFullYear();
 render();
 track('ViewContent', { content_ids: [C().sku] });
