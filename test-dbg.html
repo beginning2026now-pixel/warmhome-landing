@@ -930,12 +930,12 @@ function acSetup(id, opts) {
     const q = norm(inp.value), my = ++seq;
     if (opts.blocked && opts.blocked()) return note(opts.blocked());
     if (q.length < opts.min) return close();
-    try { const arr = await opts.load(q); if (my === seq) show(arr); else note('stale '+my+'/'+seq+' n='+arr.length); }
+    try { const arr = await opts.load(q); if (my === seq) { show(arr); if (document.activeElement !== inp) list.insertAdjacentHTML('afterbegin', '<li class="ac-note">DBG active=' + (document.activeElement && (document.activeElement.id || document.activeElement.tagName)) + ' focusEv=' + window.__f + '</li>'); } }
     catch (e) { if (my === seq) note('ERR ' + (e && (e.stack || e.message || e)) + ' down=' + np.down); }
   };
   inp.addEventListener('input', () => { opts.clear(); clearTimeout(timer); timer = setTimeout(run, 250); });
   inp.addEventListener('focus', () => { if (!opts.picked()) run(); });
-  inp.addEventListener('blur', () => setTimeout(close, 200));
+  inp.addEventListener('blur', () => { window.__f = 'blur'; setTimeout(close, 200); }); inp.addEventListener('focus', () => { window.__f = 'focus'; });
   inp.addEventListener('keydown', e => {
     if (list.hidden || !items.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; paint(); const li = $('#' + id + 'o' + active); li && li.scrollIntoView({ block: 'nearest' }); }
