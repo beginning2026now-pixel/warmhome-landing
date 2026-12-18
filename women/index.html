@@ -252,6 +252,8 @@ ul{margin:0;padding:0;list-style:none}
 .done p{color:var(--dim);margin-top:10px}
 .done .box{margin-top:16px;text-align:left;font-size:15px;padding:14px}
 .done .box div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.done .box span{flex:0 0 auto}
+.done .box b{text-align:right;min-width:0;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 
 /* футер */
@@ -788,7 +790,8 @@ if (pageRevs.length) { $('#revs').innerHTML = pageRevs.map(revHtml).join(''); $(
 const phone = $('#fPhone');
 function maskPhone(v) {
   let d = v.replace(/\D/g, '');
-  if (d.startsWith('380')) d = d.slice(3); else if (d.startsWith('80')) d = d.slice(2); else if (d.startsWith('0')) d = d.slice(1);
+  if (d.startsWith('380')) d = d.replace(/^(380)+/, ''); else if (d.startsWith('80')) d = d.slice(2);   // вставили повний номер у поле з «+380»
+  if (d.startsWith('0')) d = d.slice(1);
   d = d.slice(0, 9);
   let out = '+380 ' + d.slice(0, 2);
   if (d.length > 2) out += ' ' + d.slice(2, 5);
@@ -831,11 +834,13 @@ function checkPerson(v, kind) {
   return '';
 }
 // мобільні коди операторів України: Київстар, Vodafone, lifecell, 3Mob, PEOPLEnet, Інтертелеком
+const SHOP_PHONES = ['380990227684'];   // номери магазину з контактів — покупець не може їх вказати
 const OPS = ['39', '50', '63', '66', '67', '68', '73', '75', '77', '89', '91', '92', '93', '94', '95', '96', '97', '98', '99'];
 function checkPhone(d) {
   if (d.length <= 3) return 'Вкажіть номер телефону';
   if (!/^380\d{9}$/.test(d)) return 'Номер має містити 9 цифр після +380';
   const n = d.slice(3), op = n.slice(0, 2), sub = n.slice(2);
+  if (SHOP_PHONES.includes(d)) return 'Це номер нашого магазину. Вкажіть, будь ласка, свій номер';
   if (!OPS.includes(op)) return 'Перевірте код оператора: 050, 063, 066, 067, 068, 073, 093, 095–099…';
   const seq = '01234567890123456789', rev = '98765432109876543210';
   if (/^(\d)\1+$/.test(sub) || /^(\d)\1{5,}/.test(sub) || seq.includes(sub) || rev.includes(sub) || /^(\d\d)\1{2,}/.test(sub))
@@ -883,7 +888,7 @@ const cityName = v => norm(v).replace(/^(м|смт|с|сел|село|місто
 async function npCities(q) {
   const d = await npCall('searchSettlements', { CityName: q, Limit: '20', Page: '1' });
   return ((d[0] && d[0].Addresses) || []).filter(a => a.DeliveryCity && +a.Warehouses > 0)
-    .map(a => ({ ref: a.DeliveryCity, name: a.MainDescription, present: a.Present }));
+    .map(a => ({ ref: a.DeliveryCity, name: a.MainDescription, present: a.Present, label: a.MainDescription + (a.Area ? ', ' + a.Area + ' обл.' : '') }));
 }
 async function npWarehouses(cityRef, q) {
   const num = (q.match(/^[^\d]{0,14}?(\d{1,6})$/) || [])[1];
@@ -892,8 +897,8 @@ async function npWarehouses(cityRef, q) {
     : [npCall('getWarehouses', q ? Object.assign({}, base, { FindByString: q }) : base)];
   const seen = new Set(), out = [];
   (await Promise.all(reqs)).flat().forEach(w => {
-    if (!w || !w.Ref || seen.has(w.Ref) || (w.WarehouseStatus && w.WarehouseStatus !== 'Working')) return;
-    seen.add(w.Ref); out.push({ ref: w.Ref, number: w.Number, text: w.Description, cityRef: w.CityRef });
+    if (!w || !w.Ref || seen.has(w.Ref) || (w.WarehouseStatus && w.WarehouseStatus !== 'Working') || /для мешканц/i.test(w.Description || '')) return;
+    seen.add(w.Ref); out.push({ ref: w.Ref, number: w.Number, text: w.Description, short: (w.Description || '').split(':')[0].replace(/\s*\(.*?\)\s*/g, ' ').trim(), cityRef: w.CityRef });
   });
   return out;
 }
@@ -910,11 +915,11 @@ function acSetup(id, opts) {
     list.hidden = false; list.scrollTop = 0; inp.setAttribute('aria-expanded', 'true');
   };
   const pick = i => { const x = items[i]; if (!x) return; close(); opts.pick(x); showErr(id, ''); };
-  const run = async () => {
+  const run = async force => {
     const q = norm(inp.value), my = ++seq;
     if (opts.blocked && opts.blocked()) return note(opts.blocked());
     if (q.length < opts.min) return close();
-    try { const arr = await opts.load(q); if (my === seq && document.activeElement === inp) show(arr); }
+    try { const arr = await opts.load(q); if (my === seq && (force === true || document.activeElement === inp)) show(arr); }
     catch (e) { if (my === seq) close(); }
   };
   inp.addEventListener('input', () => { opts.clear(); clearTimeout(timer); timer = setTimeout(run, 250); });
@@ -933,9 +938,10 @@ function acSetup(id, opts) {
 const fCity = $('#fCity'), fWh = $('#fWh');
 function pickCity(c) {
   const changed = !np.city || np.city.ref !== c.ref;
-  np.city = c; fCity.value = c.present;
+  np.city = c; fCity.value = c.label;
   if (changed) { np.wh = null; fWh.value = ''; }
-  if (!np.wh) setTimeout(() => fWh.focus(), 0);
+  showErr('fWh', '');
+  if (!np.wh) { fWh.focus(); whAc.open(true); }
 }
 function pickWh(w) { np.wh = w; fWh.value = w.text; }
 const cityAc = acSetup('fCity', {
@@ -1121,7 +1127,7 @@ $('#form').addEventListener('submit', async e => {
     `<div><span>Колір</span><b>${esc(c.name)} · ${esc(c.sku)}</b></div>` +
     (xs.added ? `<div><span>Шкарпетки 36–41</span><b>${esc(v.name)} · ${esc(v.sku)}</b></div>` : '') +
     `<div><span>Отримувач</span><b>${esc(fullName)}</b></div>` +
-    `<div><span>Доставка</span><b>${esc(ship)}, ${esc(city)}, ${esc(whText)}</b></div>` +
+    `<div><span>Доставка</span><b>${esc(ship)}, ${esc(np.city ? np.city.name : city)}, ${esc(np.wh ? np.wh.short : whText)}</b></div>` +
     `<div><span>Телефон</span><b>${esc(maskPhone(order.phone))}</b></div>` +
     `<div><span>До сплати</span><b>${fmt(sum)} грн</b></div>`;
   $('#form').hidden = true; $('#done').hidden = false;
