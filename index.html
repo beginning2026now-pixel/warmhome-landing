@@ -645,8 +645,8 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   </div>
 </div>
 
-<!-- перевірка поля «Прізвище» (спільний хелпер) -->
-<script src="/assets/js/validate-surname.js"></script>
+<!-- перевірка полів «Ім’я» та «Прізвище» (спільний хелпер) -->
+<script src="/assets/js/validate-name.js"></script>
 <script>
 {
 /* ================== НАЛАШТУВАННЯ ================== */
@@ -839,31 +839,6 @@ function isFake(v) {
   if (/[a-z]/.test(s) && /[а-яґєіїё]/.test(s)) return true;           // змішані латиниця й кирилиця
   return false;
 }
-// «абракадабра» в одному слові імені/прізвища
-function isGibberishWord(w) {
-  const s = w.toLowerCase().replace(/['’ʼ]/g, '');
-  if (s.length < 2) return true;
-  if (!VOWEL.test(s)) return true;                                                       // у кожному слові є голосна
-  if (isFake(s)) return true;
-  if (new RegExp(`([${CONS}])[${CONS}]\\1`).test(s)) return true;                         // «прп», «рпр», «тст»
-  if (new RegExp(`[${CONS}]{6,}`).test(s)) return true;                                   // 6+ приголосних поспіль («Мкртчян» з 5 — ще можна)
-  if (new RegExp(`^[рлй][${CONS.replace(/[лмнрвй]/g, '')}]`).test(s)) return true;      // «рпопор», «лкош» — так слово не починається
-  if (/[аеєиіїоуюяё]{3,}/.test(s)) return true;                                          // 3 голосні поспіль
-  if (/(.)(.).?\1\2.?\1\2/.test(s)) return true;                                         // «пропропр», «апапап»
-  if (KB_SEQ.some(k => s.includes(k))) return true;                                      // клавіатурний набір
-  return false;
-}
-function checkPerson(v, kind) {
-  const first = kind === 'first';
-  if (!v) return first ? 'Вкажіть ім’я' : 'Вкажіть прізвище';
-  if (/\d/.test(v)) return `${first ? 'Ім’я' : 'Прізвище'} не може містити цифр`;
-  if (!NAME_RE.test(v)) return 'Використовуйте лише українські або російські літери (можна дефіс і апостроф)';
-  if ((v.match(LETTERS) || []).length < 2) return `${first ? 'Ім’я' : 'Прізвище'} — щонайменше 2 літери`;
-  const words = v.split(/[\s\-]+/).filter(Boolean);
-  if (isFake(v) || words.some(w => FAKE.includes(w.toLowerCase())) || words.some(isGibberishWord))
-    return first ? 'Вкажіть справжнє ім’я' : 'Вкажіть справжнє прізвище';
-  return '';
-}
 // мобільні коди операторів України: Київстар, Vodafone, lifecell, 3Mob, PEOPLEnet, Інтертелеком
 const SHOP_PHONES = ['380990227684'];   // номери магазину з контактів — покупець не може їх вказати
 const OPS = ['39', '50', '63', '66', '67', '68', '73', '75', '77', '89', '91', '92', '93', '94', '95', '96', '97', '98', '99'];
@@ -1009,7 +984,7 @@ async function npResolve() {
 }
 
 const CHECK = {
-  fName: v => checkPerson(norm(v), 'first'),
+  fName: v => validateFirstName(v),
   fLast: v => validateSurname(v),
   fPhone: v => checkPhone(v.replace(/\D/g, '')),
   fCity: v => checkCity(norm(v)),
@@ -1028,8 +1003,8 @@ FIELDS.forEach(id => {
     if (inp.dataset.touched || norm(inp.value).replace(/^\+?380$/, '')) { inp.dataset.touched = '1'; showErr(id, CHECK[id](inp.value)); }
   }, 250));
 });
-// «Прізвище» перевіряємо й під час введення — щойно поле вже перевірялось (після виходу з нього чи спроби відправки)
-$('#fLast').addEventListener('input', () => { const inp = $('#fLast'); if (inp.dataset.touched) showErr('fLast', CHECK.fLast(inp.value)); });
+// «Ім’я» та «Прізвище» перевіряємо й під час введення — щойно поле вже перевірялось (після виходу з нього чи спроби відправки)
+['fName', 'fLast'].forEach(id => $('#' + id).addEventListener('input', () => { const inp = $('#' + id); if (inp.dataset.touched) showErr(id, CHECK[id](inp.value)); }));
 
 /* ---------- «З цим набором також купують»: шкарпетки 41–45 ---------- */
 const AD = CONFIG.addon;
