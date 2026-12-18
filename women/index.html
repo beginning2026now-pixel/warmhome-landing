@@ -401,22 +401,22 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
     <p class="sec-p">Кожна річ закриває свою ділянку, де мороз і вітер дошкуляють найбільше.</p>
     <div class="items">
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-4.webp" alt="Жіноча флісова балаклава" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-4.webp" data-black="/assets/img/4v1-women/wbgbh01-4.webp" data-olive="/assets/img/4v1-women/wbgbh02-3.webp" data-alt="Жіноча флісова балаклава" alt="Жіноча флісова балаклава, чорний" loading="lazy" decoding="async"></div>
         <h3>Балаклава</h3>
         <p>Захищає голову й обличчя від холоду та пронизливого вітру.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-2.webp" alt="Жіноча флісова шапка" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-2.webp" data-black="/assets/img/4v1-women/wbgbh01-2.webp" data-olive="/assets/img/4v1-women/wbgbh02-5.webp" data-alt="Жіноча флісова шапка" alt="Жіноча флісова шапка, чорний" loading="lazy" decoding="async"></div>
         <h3>Шапка</h3>
         <p>Тепла й комфортна навіть у сильний мороз. Не кошлатиться та тримає форму.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-3.webp" alt="Жіночий флісовий бафф" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-3.webp" data-black="/assets/img/4v1-women/wbgbh01-3.webp" data-olive="/assets/img/4v1-women/wbgbh02-2.webp" data-alt="Жіночий флісовий бафф" alt="Жіночий флісовий бафф, чорний" loading="lazy" decoding="async"></div>
         <h3>Бафф</h3>
         <p>Захищає шию й обличчя, м’який і приємний до шкіри. Зручніший за шарф.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-5.webp" alt="Жіночі флісові рукавиці" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/4v1-women/wbgbh01-5.webp" data-black="/assets/img/4v1-women/wbgbh01-5.webp" data-olive="/assets/img/4v1-women/wbgbh02-4.webp" data-alt="Жіночі флісові рукавиці" alt="Жіночі флісові рукавиці, чорний" loading="lazy" decoding="async"></div>
         <h3>Рукавиці</h3>
         <p>Тримають руки в теплі на прогулянці, в дорозі й на роботі.</p>
       </article>
@@ -780,6 +780,11 @@ function render() {
   $('#sumTitle').textContent = l.title;
   $('#sumColor').textContent = `Колір: ${c.name} · арт. ${c.sku}`;
   const img = $('#sumImg'); if (c.photos[0]) { img.src = c.photos[0]; img.alt = `${l.title}, ${c.name}`; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  $$('#kit img[data-alt]').forEach(im => {
+    const src = im.dataset[state.color[state.line]];
+    if (src) im.src = src;
+    im.alt = im.dataset.alt + ', ' + c.name.toLowerCase();
+  });
   $('#barSw').style.background = c.swatch;
   $('#barLbl').textContent = c.name;
   buildGallery();

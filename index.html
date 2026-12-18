@@ -402,22 +402,22 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
     <p class="sec-p">Кожна річ закриває свою ділянку, де мороз і вітер дошкуляють найбільше.</p>
     <div class="items">
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/gear/d-balaclava.webp" alt="Флісова балаклава" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/gear/d-balaclava.webp" data-black="/assets/img/gear/d-balaclava.webp" data-olive="/assets/img/gear/d-balaclava-olive.webp" data-alt="Флісова балаклава" alt="Флісова балаклава, чорний" loading="lazy" decoding="async"></div>
         <h3>Балаклава</h3>
         <p>Повністю закриває голову, обличчя та шию. Рятує в сильний вітер і під шоломом.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/gear/d-hat.webp" alt="Флісова шапка" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/gear/d-hat.webp" data-black="/assets/img/gear/d-hat.webp" data-olive="/assets/img/gear/g3o-3.webp" data-alt="Флісова шапка" alt="Флісова шапка, чорний" loading="lazy" decoding="async"></div>
         <h3>Шапка</h3>
         <p>Тримає тепло голови в місті й на вулиці. Не кошлатиться та тримає форму.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/gear/d-baff.webp" alt="Флісовий бафф" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/gear/d-baff.webp" data-black="/assets/img/gear/d-baff.webp" data-olive="/assets/img/gear/g4o-4.webp" data-alt="Флісовий бафф" alt="Флісовий бафф, чорний" loading="lazy" decoding="async"></div>
         <h3>Бафф</h3>
         <p>Закриває шию та нижню частину обличчя замість шарфа. Не розв’язується і не продуває.</p>
       </article>
       <article class="card item fade">
-        <div class="pic"><img src="/assets/img/gear/d-gloves.webp" alt="Флісові рукавиці" loading="lazy" decoding="async"></div>
+        <div class="pic"><img src="/assets/img/gear/d-gloves.webp" data-black="/assets/img/gear/d-gloves.webp" data-olive="/assets/img/gear/g8o-4.webp" data-alt="Флісові рукавиці" alt="Флісові рукавиці, чорний" loading="lazy" decoding="async"></div>
         <h3>Рукавиці</h3>
         <p>Тримають руки в теплі, м’які та швидко сохнуть після снігу.</p>
       </article>
@@ -788,6 +788,11 @@ function render() {
   $('#sumTitle').textContent = l.title;
   $('#sumColor').textContent = `Колір: ${c.name} · арт. ${c.sku}`;
   const img = $('#sumImg'); if (c.photos[0]) { img.src = c.photos[0]; img.alt = `${l.title}, ${c.name}`; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  $$('#kit img[data-alt]').forEach(im => {
+    const src = im.dataset[state.color[state.line]];
+    if (src) im.src = src;
+    im.alt = im.dataset.alt + ', ' + c.name.toLowerCase();
+  });
   $('#barSw').style.background = c.swatch;
   $('#barLbl').textContent = c.name;
   buildGallery();
