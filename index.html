@@ -720,7 +720,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hid
 const bar = $('#bar'); let pastHero = false, nearForm = false;
 const paintBar = () => { const on = pastHero && !nearForm; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); $('a', bar).tabIndex = on ? 0 : -1; };
 if ('IntersectionObserver' in window) {
-  const heroObs = new IntersectionObserver(en => { pastHero = !en[0].isIntersecting; paintBar(); });
+  const heroObs = new IntersectionObserver(en => { const x = en[0]; pastHero = !x.isIntersecting && x.boundingClientRect.top < 0; paintBar(); });
   heroObs.observe($('.hero .btn-main'));
   const formObs = new IntersectionObserver(en => { nearForm = en[0].isIntersecting; paintBar(); }, { threshold: 0.05 });
   formObs.observe($('#order'));
