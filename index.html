@@ -80,6 +80,27 @@ ul{margin:0;padding:0;list-style:none}
 .top-offer s{color:var(--dim);font-size:13px}
 .top .btn{min-height:44px;padding:0 14px;font-size:14px;border-radius:10px}
 
+/* перемикач лінійки */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.seg button{min-height:48px;border-radius:12px;font-family:var(--head);font-weight:600;font-size:16px;letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--chrome);color:#0A0A0B}
+.hero-seg{margin-bottom:16px}
+.top-nav{display:none;gap:18px;margin-left:24px;font-size:14px;color:var(--dim)}
+.top-nav a:hover{color:var(--ink)}
+
+/* жіночий розділ */
+.women{background:radial-gradient(640px 320px at 20% 0%,rgba(200,205,213,.07),transparent 70%)}
+.wcard{display:grid;gap:18px;padding:14px;margin-top:28px}
+.wcard .pic{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#EDEFF2}
+.wcard .pic img{width:100%;height:100%;object-fit:contain}
+.wcard h3{font-size:clamp(24px,6.6vw,32px)}
+.wlist{display:grid;gap:12px;margin-top:16px}
+.wlist li{padding-left:16px;border-left:2px solid var(--line2)}
+.wlist b{display:block;color:var(--white);font-family:var(--head);text-transform:uppercase;letter-spacing:.02em;font-size:17px}
+.wlist span{color:var(--dim);font-size:15px}
+.wtrust{margin-top:16px;padding:14px 16px;font-size:15px}
+.wtrust b{color:var(--white)}
+
 /* перший екран */
 .hero{padding:20px 0 40px;background:radial-gradient(700px 360px at 70% 0%,rgba(200,205,213,.09),transparent 70%)}
 .hero-grid{display:grid;gap:22px}
@@ -217,6 +238,8 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,11,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .3s ease}
 .bar.on{transform:none}
 .bar .sw{flex:0 0 22px;height:22px}
+.bar-lbl{flex:0 0 auto;max-width:92px;font-size:12px;line-height:1.25;color:var(--dim)}
+.bar-lbl b{display:block;color:var(--white);font-size:13px}
 .bar .btn{flex:1;min-height:52px;font-size:16px}
 
 /* модалка документів */
@@ -232,6 +255,8 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 @media (max-width:400px){ #submit{font-size:15px!important;padding:6px 12px} }
 @media (min-width:640px){
   .top-offer .lbl{display:inline}
+  .top-nav{display:flex}
+  .wcard{grid-template-columns:1fr 1fr;gap:28px;padding:20px;align-items:start}
   .vars{grid-template-columns:1fr 1fr}
   .why{grid-template-columns:1fr 1fr}
   .revs{grid-template-columns:1fr 1fr}
@@ -266,6 +291,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <div class="top">
   <div class="wrap">
     <a href="#top" class="logo chrome-text">WINTER GEAR</a>
+    <nav class="top-nav"><a href="#top" data-go-line="men">Чоловічий</a><a href="#women">Жіночий</a><a href="#how">Як замовити</a></nav>
     <div class="top-offer"><span class="lbl">Комплект 4в1 —</span> <b>999 грн</b> <s>1 490</s></div>
     <a href="#order" class="btn btn-main" data-cta="top">Замовити</a>
   </div>
@@ -275,6 +301,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 
 <!-- 2. ПЕРШИЙ ЕКРАН -->
 <section class="hero">
+  <div class="wrap hero-seg"><div class="seg" data-lines role="group" aria-label="Оберіть комплект"></div></div>
   <div class="wrap hero-grid">
     <div class="hero-media">
       <div class="gal" id="gal" aria-roledescription="галерея" aria-label="Фото комплекту">
@@ -288,9 +315,9 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
     </div>
 
     <div>
-      <span class="eyebrow"><i></i>Флісовий комплект 4в1</span>
+      <span class="eyebrow"><i></i><span id="heroLine">Флісовий комплект 4в1</span></span>
       <h1>Тепло від голови до рук — 4 речі в одному наборі</h1>
-      <p class="hero-sub">Балаклава, шапка, бафф і рукавиці з щільного флісу. Для служби, роботи на вулиці та щоденних морозів.</p>
+      <p class="hero-sub" id="heroSub">Балаклава, шапка, бафф і рукавиці з щільного флісу. Для служби, роботи на вулиці та щоденних морозів.</p>
 
       <div class="price-row">
         <span class="price">999 грн</span>
@@ -308,7 +335,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
         <li><b>Оплата після огляду</b> — спершу перевіряєте комплект на пошті, потім платите.</li>
       </ul>
 
-      <a href="#order" class="btn btn-main w100" style="margin-top:22px" data-cta="hero">Замовити зі знижкою</a>
+      <a href="#order" class="btn btn-main w100" style="margin-top:22px" data-cta="hero" id="heroCta">Замовити зі знижкою</a>
 
       <div class="trust">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="#C8CDD5" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Оплата при отриманні</div>
@@ -357,8 +384,51 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <section class="sec" id="colors" style="padding-top:0">
   <div class="wrap">
     <h2 class="sec-h">Два кольори — <span class="chrome-text">оберіть свій</span></h2>
-    <p class="sec-p">Класичний чорний для міста або олива для служби та природи.</p>
+    <p class="sec-p" id="varsSub">Класичний чорний для міста або олива для служби та природи.</p>
     <div class="vars" id="vars"></div>
+  </div>
+</section>
+
+<!-- 4а. ЖІНОЧИЙ КОМПЛЕКТ 4в1 (WBGBH01 / WBGBH02) -->
+<section class="sec women" id="women">
+  <div class="wrap">
+    <h2 class="sec-h">Жіночий комплект <span class="chrome-text">4в1</span></h2>
+    <p class="sec-p">Той самий захист від морозу й вітру — для прогулянок, поїздок, активного відпочинку та роботи на холоді.</p>
+
+    <article class="card wcard">
+      <div>
+        <!-- Фото жіночого комплекту задаються в CONFIG.lines.women.colors (WBGBH01 / WBGBH02) -->
+        <div class="pic" id="wPic"></div>
+      </div>
+      <div>
+        <h3>Жіночий флісовий комплект 4в1</h3>
+        <div class="price-row">
+          <span class="price">999 грн</span>
+          <span class="old">1 490 грн</span>
+          <span class="save">−33%</span>
+        </div>
+        <p class="stock" id="wStock"></p>
+
+        <p class="lbl-s">Колір</p>
+        <div class="colors" id="wColors"></div>
+
+        <ul class="wlist">
+          <li><b>Балаклава</b><span>Захищає голову й обличчя від холоду та пронизливого вітру.</span></li>
+          <li><b>Флісовий бафф</b><span>Закриває шию та обличчя, м’який і приємний до шкіри.</span></li>
+          <li><b>Шапка</b><span>Тепла й комфортна навіть у сильний мороз.</span></li>
+          <li><b>Рукавиці</b><span>Тримають руки в теплі на прогулянці, в дорозі й на роботі.</span></li>
+        </ul>
+
+        <button type="button" class="btn btn-main w100" style="margin-top:20px" id="wOrder">Замовити жіночий комплект за 999 грн</button>
+        <div class="card wtrust"><b>Оплата після огляду.</b> Отримуєте посилку на Новій Пошті чи Укрпошті, перевіряєте комплект — і лише тоді платите.</div>
+      </div>
+    </article>
+
+    <!-- Відгуки про жіночий комплект: показуються, коли в CONFIG.reviews є відгуки з line: 'women' -->
+    <div id="wRevWrap" hidden>
+      <h3 class="sec-h" style="font-size:clamp(22px,5.6vw,30px);margin-top:40px">Що кажуть покупчині</h3>
+      <div class="revs" id="wRevs"></div>
+    </div>
   </div>
 </section>
 
@@ -388,7 +458,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   <div class="wrap">
     <h2 class="sec-h">Замовити — <span class="chrome-text">3 кроки</span></h2>
     <div class="steps">
-      <div class="card step fade"><span class="step-n">1</span><div><h3>Оберіть колір</h3><p>Чорний або олива — розмір універсальний.</p></div></div>
+      <div class="card step fade"><span class="step-n">1</span><div><h3>Оберіть комплект і колір</h3><p>Чоловічий або жіночий, чорний чи олива — розмір універсальний.</p></div></div>
       <div class="card step fade"><span class="step-n">2</span><div><h3>Залиште ім’я і телефон</h3><p>Менеджер передзвонить і уточнить відділення.</p></div></div>
       <div class="card step fade"><span class="step-n">3</span><div><h3>Заберіть на пошті</h3><p>Оглядаєте комплект і тільки тоді оплачуєте.</p></div></div>
     </div>
@@ -406,12 +476,14 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
         <div class="sum">
           <div class="pic"><img id="sumImg" src="" alt=""></div>
           <div>
-            <b>Флісовий комплект 4в1</b>
+            <b id="sumTitle">Флісовий комплект 4в1</b>
             <small>Балаклава + шапка + бафф + рукавиці</small>
             <small id="sumColor">—</small>
           </div>
         </div>
 
+        <p class="lbl-s">Комплект</p>
+        <div class="seg" data-lines role="group" aria-label="Оберіть комплект"></div>
         <p class="lbl-s">Колір</p>
         <div class="colors" data-colors></div>
         <p class="stock" data-stock></p>
@@ -486,7 +558,8 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
       </div>
     </div>
     <div class="legal">
-      <p>Повернення та обмін — відповідно до Закону України «Про захист прав споживачів». Зображення товару можуть незначно відрізнятися від реального кольору через налаштування екрана.</p>
+      <p>Продавець: <!-- ВКАЖІТЬ: ФОП, ПІБ та ІПН/РНОКПП -->ФОП ____________________</p>
+      <p style="margin-top:8px">Повернення та обмін — відповідно до Закону України «Про захист прав споживачів». Зображення товару можуть незначно відрізнятися від реального кольору через налаштування екрана.</p>
       <p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:16px">
         <button type="button" class="linkbtn" data-doc="privacy">Політика конфіденційності</button>
         <button type="button" class="linkbtn" data-doc="returns">Умови обміну та повернення</button>
@@ -499,6 +572,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <!-- 9. НИЖНЯ ПАНЕЛЬ НА МОБІЛЬНИХ -->
 <div class="bar" id="bar" aria-hidden="true">
   <span class="sw" id="barSw"></span>
+  <span class="bar-lbl" id="barLbl"><b>Чоловічий</b>Чорний</span>
   <a href="#order" class="btn btn-main" data-cta="bar" tabindex="-1">Замовити • 999 грн</a>
 </div>
 
@@ -516,22 +590,42 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 const CONFIG = {
   // Куди йдуть заявки (Google Apps Script). Telegram/CRM — див. файл LEADS-SETUP.md
   leadsUrl: 'https://script.google.com/macros/s/AKfycbxV8jAtsjSV5_v5c-Ut88A3b4ymgJSWugq5SjGMv-I1SX_I65oECgysxCKZsab6ERq4/exec',
-  product: 'Флісовий комплект 4в1 (Балаклава + Шапка + Бафф + Рукавиці)',
   price: 999,
   oldPrice: 1490,
-  colors: {
-    black: {
-      name: 'Чорний', sku: 'CL-BGBH01', swatch: '#15171B', inStock: true,
-      // Фото: шляхи від кореня сайту. Перше фото — головне.
-      photos: ['/assets/img/gear/g4b-1.webp', '/assets/img/gear/g4b-4.webp', '/assets/img/gear/g4b-3.webp', '/assets/img/gear/g4b-2.webp']
+  lines: {
+    men: {
+      tab: 'Чоловічий',
+      title: 'Флісовий комплект 4в1',
+      product: 'Флісовий комплект 4в1 (Балаклава + Шапка + Бафф + Рукавиці)',
+      eyebrow: 'Чоловічий флісовий комплект 4в1',
+      sub: 'Балаклава, шапка, бафф і рукавиці з щільного флісу. Для служби, роботи на вулиці та щоденних морозів.',
+      varsSub: 'Класичний чорний для міста або олива для служби та природи.',
+      colors: {
+        black: { name: 'Чорний', sku: 'CL-BGBH01', swatch: '#15171B', inStock: true,
+          // Фото: шляхи від кореня сайту. Перше фото — головне.
+          photos: ['/assets/img/gear/g4b-1.webp', '/assets/img/gear/g4b-4.webp', '/assets/img/gear/g4b-3.webp', '/assets/img/gear/g4b-2.webp'] },
+        olive: { name: 'Олива', sku: 'CL-BGBH02', swatch: '#4B5320', inStock: true,
+          photos: ['/assets/img/gear/g4o-1.webp', '/assets/img/gear/g4o-2.webp', '/assets/img/gear/g4o-4.webp', '/assets/img/gear/g4o-3.webp'] }
+      }
     },
-    olive: {
-      name: 'Олива', sku: 'CL-BGBH02', swatch: '#4B5320', inStock: true,
-      photos: ['/assets/img/gear/g4o-1.webp', '/assets/img/gear/g4o-2.webp', '/assets/img/gear/g4o-4.webp', '/assets/img/gear/g4o-3.webp']
+    women: {
+      tab: 'Жіночий',
+      title: 'Жіночий флісовий комплект 4в1',
+      product: 'Жіночий флісовий комплект 4в1 (Балаклава + Шапка + Бафф + Рукавиці)',
+      eyebrow: 'Жіночий флісовий комплект 4в1',
+      sub: 'Балаклава, шапка, бафф і рукавиці з м’якого флісу. Для прогулянок, поїздок, активного відпочинку та роботи на холоді.',
+      varsSub: 'Чорний пасує до будь-якого пуховика, олива — для природи, поїздок і служби.',
+      colors: {
+        // Фото з карток Moorens-Drop: WBGBH01 (mydrop p/5636176) і WBGBH02 (p/5636177). Порожній масив — на сторінці плейсхолдер.
+        black: { name: 'Чорний', sku: 'WBGBH01', swatch: '#15171B', inStock: true,
+          photos: ['/assets/img/4v1-women/wbgbh01-1.webp', '/assets/img/4v1-women/wbgbh01-2.webp', '/assets/img/4v1-women/wbgbh01-3.webp', '/assets/img/4v1-women/wbgbh01-4.webp', '/assets/img/4v1-women/wbgbh01-5.webp'] },
+        olive: { name: 'Олива', sku: 'WBGBH02', swatch: '#4B5320', inStock: true,
+          photos: ['/assets/img/4v1-women/wbgbh02-1.webp', '/assets/img/4v1-women/wbgbh02-2.webp', '/assets/img/4v1-women/wbgbh02-3.webp', '/assets/img/4v1-women/wbgbh02-4.webp', '/assets/img/4v1-women/wbgbh02-5.webp'] }
+      }
     }
   },
-  // Реальні відгуки покупців. Поки масив порожній — блок «Відгуки» прихований.
-  // Формат: { name: 'Андрій', city: 'Київ', text: 'Текст відгуку', color: 'Олива' }
+  // Реальні відгуки покупців. Поки масив порожній — блоки відгуків приховані.
+  // Формат: { line: 'women' або 'men', name: 'Оксана', city: 'Львів', text: 'Текст відгуку', color: 'Олива' }
   reviews: []
 };
 /* ================================================= */
@@ -542,30 +636,26 @@ const fmt = n => n.toLocaleString('uk-UA').replace(/\u00a0/g, ' ');
 const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const track = (ev, extra) => { try { window.fbq && fbq('track', ev, Object.assign({ content_type: 'product', currency: 'UAH', value: CONFIG.price }, extra || {})); } catch (e) {} };
 
-let color = 'black';
-try { const c = new URLSearchParams(location.search).get('color'); if (CONFIG.colors[c]) color = c; } catch (e) {}
+const state = { line: 'men', color: { men: 'black', women: 'black' } };
+try {
+  const q = new URLSearchParams(location.search);
+  if (CONFIG.lines[q.get('line')]) state.line = q.get('line');
+  if (location.hash === '#women') state.line = 'women';
+  const c = q.get('color'); if (CONFIG.lines[state.line].colors[c]) state.color[state.line] = c;
+} catch (e) {}
+const L = () => CONFIG.lines[state.line];
+const C = (line = state.line) => CONFIG.lines[line].colors[state.color[line]];
+const ph = (line, c) => `<div class="ph">Фото: ${esc(CONFIG.lines[line].title)}, ${esc(c.name.toLowerCase())} (арт. ${esc(c.sku)})</div>`;
+const pic = (line, c, alt) => c.photos[0] ? `<img src="${esc(c.photos[0])}" alt="${esc(alt)}" loading="lazy" decoding="async">` : ph(line, c);
 
-/* ---------- перемикачі кольору ---------- */
-const colorBtns = () => Object.entries(CONFIG.colors).map(([k, c]) =>
-  `<button type="button" class="color-btn" data-color="${k}" aria-pressed="false"><span class="sw" style="background:${c.swatch}"></span><span><b>${esc(c.name)}</b><small>${esc(c.sku)}</small></span></button>`).join('');
-$$('[data-colors]').forEach(el => el.innerHTML = colorBtns());
-
-$('#vars').innerHTML = Object.entries(CONFIG.colors).map(([k, c]) => `
-  <article class="card var fade" data-var="${k}">
-    <div class="pic">${c.photos[0] ? `<img src="${esc(c.photos[0])}" alt="Комплект 4в1, колір ${esc(c.name)}" loading="lazy" decoding="async">` : `<div class="ph">Фото «${esc(c.name)}»</div>`}</div>
-    <div class="var-h"><div><h3>${esc(c.name)}</h3><small>арт. ${esc(c.sku)}</small></div><p class="stock ${c.inStock ? '' : 'no'}" style="margin:0">${c.inStock ? '✓ В наявності' : 'Немає в наявності'}</p></div>
-    <button type="button" class="btn btn-ghost w100" data-pick="${k}">Обрати ${esc(c.name.toLowerCase())}</button>
-  </article>`).join('');
-
-/* ---------- галерея ---------- */
+/* ---------- галерея першого екрана ---------- */
 const trackEl = $('#track'), thumbs = $('#thumbs');
 let photos = [];
 function buildGallery() {
-  photos = CONFIG.colors[color].photos;
-  const name = CONFIG.colors[color].name;
+  const c = C(); photos = c.photos;
   trackEl.innerHTML = photos.length
-    ? photos.map((p, i) => `<div class="slide"><img src="${esc(p)}" alt="Комплект 4в1, ${esc(name)}, фото ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('')
-    : `<div class="slide"><div class="ph">Тут буде фото комплекту «${esc(name)}»</div></div>`;
+    ? photos.map((p, i) => `<div class="slide"><img src="${esc(p)}" alt="${esc(L().title)}, ${esc(c.name)}, фото ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('')
+    : `<div class="slide">${ph(state.line, c)}</div>`;
   thumbs.innerHTML = photos.length > 1 ? photos.map((p, i) => `<button type="button" data-t="${i}" aria-label="Фото ${i + 1}" aria-current="${i === 0}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('') : '';
   trackEl.scrollLeft = 0;
   syncGallery();
@@ -577,51 +667,82 @@ function syncGallery() {
   $$('[data-t]', thumbs).forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
   $('#gPrev').hidden = $('#gNext').hidden = n < 2;
 }
-function goSlide(i) {
-  const n = Math.max(photos.length, 1);
-  trackEl.scrollTo({ left: ((i + n) % n) * trackEl.clientWidth, behavior: 'smooth' });
-}
+function goSlide(i) { const n = Math.max(photos.length, 1); trackEl.scrollTo({ left: ((i + n) % n) * trackEl.clientWidth, behavior: 'smooth' }); }
 trackEl.addEventListener('scroll', syncGallery, { passive: true });
 $('#gPrev').addEventListener('click', () => goSlide(curSlide() - 1));
 $('#gNext').addEventListener('click', () => goSlide(curSlide() + 1));
 thumbs.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) goSlide(+b.dataset.t); });
 $('#gal').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') goSlide(curSlide() - 1); if (e.key === 'ArrowRight') goSlide(curSlide() + 1); });
 
-/* ---------- застосувати колір скрізь ---------- */
-function setColor(k) {
-  color = k;
-  const c = CONFIG.colors[k];
-  $$('[data-color]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === k)));
-  $$('[data-var]').forEach(v => v.classList.toggle('on', v.dataset.var === k));
+/* ---------- кнопки кольорів ---------- */
+const colorBtns = (line, attr) => Object.entries(CONFIG.lines[line].colors).map(([k, c]) =>
+  `<button type="button" class="color-btn" ${attr}="${k}" aria-pressed="${state.color[line] === k}"><span class="sw" style="background:${c.swatch}"></span><span><b>${esc(c.name)}</b><small>${esc(c.sku)}</small></span></button>`).join('');
+$$('[data-lines]').forEach(el => el.innerHTML = Object.entries(CONFIG.lines).map(([k, l]) => `<button type="button" data-line="${k}" aria-pressed="false">${esc(l.tab)}</button>`).join(''));
+
+/* ---------- жіночий блок (завжди показує жіночу лінійку) ---------- */
+function paintWomen() {
+  const c = C('women');
+  $('#wPic').innerHTML = pic('women', c, `Жіночий комплект 4в1, ${c.name}`);
+  $('#wColors').innerHTML = colorBtns('women', 'data-wcolor');
+  const st = $('#wStock'); st.classList.toggle('no', !c.inStock);
+  st.textContent = c.inStock ? `✓ В наявності — ${c.name.toLowerCase()}, арт. ${c.sku}` : `${c.name} (арт. ${c.sku}): тимчасово немає — залиште заявку`;
+}
+
+/* ---------- застосувати вибір скрізь ---------- */
+function render() {
+  const l = L(), c = C();
+  $$('[data-line]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.line === state.line)));
+  $$('[data-colors]').forEach(el => el.innerHTML = colorBtns(state.line, 'data-color'));
+  $('#heroLine').textContent = l.eyebrow;
+  $('#heroSub').textContent = l.sub;
+  $('#heroCta').textContent = state.line === 'women' ? 'Замовити жіночий комплект' : 'Замовити зі знижкою';
+  $('#varsSub').textContent = l.varsSub;
+  $('#vars').innerHTML = Object.entries(l.colors).map(([k, v]) => `
+    <article class="card var ${k === state.color[state.line] ? 'on' : ''}">
+      <div class="pic">${pic(state.line, v, `${l.title}, колір ${v.name}`)}</div>
+      <div class="var-h"><div><h3>${esc(v.name)}</h3><small>арт. ${esc(v.sku)}</small></div><p class="stock ${v.inStock ? '' : 'no'}" style="margin:0">${v.inStock ? '✓ В наявності' : 'Немає в наявності'}</p></div>
+      <button type="button" class="btn btn-ghost w100" data-pick="${k}">Обрати ${esc(v.name.toLowerCase())}</button>
+    </article>`).join('');
   $$('[data-stock]').forEach(el => {
     el.classList.toggle('no', !c.inStock);
     el.textContent = c.inStock ? `✓ Комплект в наявності — ${c.name.toLowerCase()}` : `${c.name}: тимчасово немає — залиште заявку, повідомимо`;
   });
+  $('#sumTitle').textContent = l.title;
   $('#sumColor').textContent = `Колір: ${c.name} · арт. ${c.sku}`;
-  const img = $('#sumImg'); if (c.photos[0]) { img.src = c.photos[0]; img.alt = `Комплект 4в1, ${c.name}`; img.hidden = false; } else img.hidden = true;
+  const img = $('#sumImg'); if (c.photos[0]) { img.src = c.photos[0]; img.alt = `${l.title}, ${c.name}`; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
   $('#barSw').style.background = c.swatch;
+  $('#barLbl').innerHTML = `<b>${esc(l.tab)}</b>${esc(c.name)}`;
   buildGallery();
+  paintWomen();
 }
+function setLine(line) { if (CONFIG.lines[line]) { state.line = line; render(); } }
+function setColor(k) { state.color[state.line] = k; render(); }
+function toOrder(src) { $('#order').scrollIntoView({ behavior: 'smooth' }); checkout(src); }
+
 document.addEventListener('click', e => {
+  const ln = e.target.closest('[data-line]'); if (ln) { setLine(ln.dataset.line); return; }
+  const gl = e.target.closest('[data-go-line]'); if (gl) { setLine(gl.dataset.goLine); return; }
   const b = e.target.closest('[data-color]'); if (b) { setColor(b.dataset.color); return; }
-  const p = e.target.closest('[data-pick]'); if (p) { setColor(p.dataset.pick); $('#order').scrollIntoView({ behavior: 'smooth' }); checkout('colors'); return; }
+  const w = e.target.closest('[data-wcolor]'); if (w) { state.color.women = w.dataset.wcolor; if (state.line === 'women') render(); else paintWomen(); return; }
+  const p = e.target.closest('[data-pick]'); if (p) { setColor(p.dataset.pick); toOrder('colors'); return; }
+  if (e.target.closest('#wOrder')) { setLine('women'); toOrder('women'); return; }
   const a = e.target.closest('[data-cta]'); if (a) { checkout(a.dataset.cta); return; }
   const d = e.target.closest('[data-doc]'); if (d) { openDoc(d.dataset.doc); return; }
   if (e.target.closest('[data-close]') || e.target.id === 'modal') closeDoc();
 });
 let checkoutSent = false;
-function checkout(src) { if (checkoutSent) return; checkoutSent = true; track('InitiateCheckout', { content_ids: [CONFIG.colors[color].sku], content_category: src }); }
+function checkout(src) { if (checkoutSent) return; checkoutSent = true; track('InitiateCheckout', { content_ids: [C().sku], content_category: src }); }
 
 /* ---------- відгуки ---------- */
-if (CONFIG.reviews.length) {
-  $('#revs').innerHTML = CONFIG.reviews.map(r => `
-    <figure class="card rev" style="margin:0">
-      <div class="rev-top"><div><b>${esc(r.name)}</b><small>${esc(r.city || '')}</small></div><span class="stars chrome-text">★★★★★</span></div>
-      <p>${esc(r.text)}</p>
-      ${r.color ? `<small style="display:block;color:var(--dim);font-size:13px;margin-top:8px">Колір: ${esc(r.color)}</small>` : ''}
-    </figure>`).join('');
-  $('#reviews').hidden = false;
-}
+const revHtml = r => `
+  <figure class="card rev" style="margin:0">
+    <div class="rev-top"><div><b>${esc(r.name)}</b><small>${esc(r.city || '')}</small></div><span class="stars chrome-text">★★★★★</span></div>
+    <p>${esc(r.text)}</p>
+    ${r.color ? `<small style="display:block;color:var(--dim);font-size:13px;margin-top:8px">Колір: ${esc(r.color)}</small>` : ''}
+  </figure>`;
+const menRevs = CONFIG.reviews.filter(r => r.line !== 'women'), womenRevs = CONFIG.reviews.filter(r => r.line === 'women');
+if (menRevs.length) { $('#revs').innerHTML = menRevs.map(revHtml).join(''); $('#reviews').hidden = false; }
+if (womenRevs.length) { $('#wRevs').innerHTML = womenRevs.map(revHtml).join(''); $('#wRevWrap').hidden = false; }
 
 /* ---------- телефон: маска +380 XX XXX XX XX ---------- */
 const phone = $('#fPhone');
@@ -650,12 +771,13 @@ $('#form').addEventListener('submit', async e => {
   if (!okName) { $('#fName').focus(); return; }
   if (!okPhone) { phone.focus(); return; }
 
-  const c = CONFIG.colors[color];
+  const l = L(), c = C();
   const ship = ($('input[name=ship]:checked') || {}).value || 'Нова Пошта';
-  const order = { id: 'WG' + Date.now().toString().slice(-6), name, phone: '+' + digits, color: c.name, sku: c.sku, ship, price: CONFIG.price };
+  const order = { id: 'WG' + Date.now().toString().slice(-6), name, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: CONFIG.price };
   const text = [
     'НОВЕ ЗАМОВЛЕННЯ 4в1 №' + order.id,
-    'Товар: ' + CONFIG.product,
+    'Лінійка: ' + l.tab,
+    'Товар: ' + l.product,
     'Колір: ' + c.name + ' (арт. ' + c.sku + ')',
     'Ціна: ' + fmt(CONFIG.price) + ' грн, оплата при отриманні',
     'Доставка: ' + ship,
@@ -669,16 +791,17 @@ $('#form').addEventListener('submit', async e => {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         text, page: location.href,
-        fields: { type: 'Замовлення 4в1', name, phone: order.phone, city: '', warehouse: '', message: 'Доставка: ' + ship,
-          product: CONFIG.product + ' — ' + c.name + ' (' + c.sku + ')', price: CONFIG.price, utm: location.search, orderId: order.id }
+        fields: { type: 'Замовлення 4в1 — ' + l.tab, name, phone: order.phone, city: '', warehouse: '', message: 'Доставка: ' + ship,
+          product: l.product + ' — ' + c.name + ' (' + c.sku + ')', price: CONFIG.price, utm: location.search, orderId: order.id, sku: c.sku, line: state.line }
       })
     });
-  } catch (err) { /* заявку все одно показуємо як прийняту; менеджер побачить її в таблиці, якщо запит дійшов */ }
+  } catch (err) { /* заявку все одно показуємо як прийняту */ }
   track('Lead', { content_ids: [c.sku] });
 
   $('#doneBox').innerHTML =
     `<div><span>Замовлення</span><b>№${esc(order.id)}</b></div>` +
-    `<div><span>Комплект 4в1</span><b>${esc(c.name)}</b></div>` +
+    `<div><span>Комплект</span><b>${esc(l.tab)} 4в1</b></div>` +
+    `<div><span>Колір</span><b>${esc(c.name)} · ${esc(c.sku)}</b></div>` +
     `<div><span>Доставка</span><b>${esc(ship)}</b></div>` +
     `<div><span>Телефон</span><b>${esc(maskPhone(order.phone))}</b></div>` +
     `<div><span>До сплати</span><b>${fmt(CONFIG.price)} грн</b></div>`;
@@ -688,7 +811,7 @@ $('#form').addEventListener('submit', async e => {
 });
 $('#again').addEventListener('click', () => {
   $('#form').reset(); phone.value = '+380 ';
-  $('#done').hidden = true; $('#form').hidden = false; setColor(color);
+  $('#done').hidden = true; $('#form').hidden = false; render();
 });
 
 /* ---------- документи ---------- */
@@ -720,7 +843,7 @@ const bar = $('#bar'); let pastHero = false, nearForm = false;
 const paintBar = () => { const on = pastHero && !nearForm; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); $('a', bar).tabIndex = on ? 0 : -1; };
 if ('IntersectionObserver' in window) {
   const heroObs = new IntersectionObserver(en => { const x = en[0]; pastHero = !x.isIntersecting && x.boundingClientRect.top < 0; paintBar(); });
-  heroObs.observe($('.hero .btn-main'));
+  heroObs.observe($('#heroCta'));
   const formObs = new IntersectionObserver(en => { nearForm = en[0].isIntersecting; paintBar(); }, { threshold: 0.05 });
   formObs.observe($('#order'));
   const fadeObs = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); fadeObs.unobserve(x.target); } }), { rootMargin: '0px 0px -40px 0px' });
@@ -728,8 +851,8 @@ if ('IntersectionObserver' in window) {
 } else { $$('.fade').forEach(el => el.classList.add('in')); }
 
 $('#yr').textContent = new Date().getFullYear();
-setColor(color);
-track('ViewContent', { content_ids: [CONFIG.colors[color].sku] });
+render();
+track('ViewContent', { content_ids: [C().sku] });
 }
 </script>
 </body>
