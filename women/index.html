@@ -199,6 +199,17 @@ ul{margin:0;padding:0;list-style:none}
 .xs-card{display:grid;gap:16px;padding:14px;margin-top:24px}
 .xs-pic{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#EDEFF2}
 .xs-pic img{width:100%;height:100%;object-fit:contain}
+.xs-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.xs-track::-webkit-scrollbar{display:none}
+.xs-slide{flex:0 0 100%;height:100%;scroll-snap-align:center}
+.xs-count{position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(10,10,11,.7);color:#fff;font-size:13px}
+.xs-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(10,10,11,.6);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.xs-prev{left:8px}.xs-next{right:8px}
+.xs-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.xs-thumbs::-webkit-scrollbar{display:none}
+.xs-thumbs button{flex:0 0 56px;height:56px;border-radius:10px;overflow:hidden;background:#EDEFF2;border:2px solid transparent;padding:0}
+.xs-thumbs button[aria-current="true"]{border-color:#C8CDD5}
+.xs-thumbs img{width:100%;height:100%;object-fit:cover}
 .xs-size{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--white);font-size:14px;font-weight:600}
 .xs-card h3{margin-top:10px;font-size:clamp(21px,5.8vw,28px)}
 .xs-sub{margin-top:4px;color:var(--dim);font-size:15px}
@@ -447,7 +458,15 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 
     <article class="card xs-card">
       <!-- Фото для кожного кольору — у CONFIG.addon.variants (photos) -->
-      <div class="xs-pic" id="xsPic"></div>
+      <div>
+        <div class="xs-pic" id="xsPic" aria-roledescription="галерея" aria-label="Фото шкарпеток">
+          <div class="xs-track" id="xsTrack"></div>
+          <span class="xs-count" id="xsCount">1 / 1</span>
+          <button type="button" class="xs-nav xs-prev" id="xsPrev" aria-label="Попереднє фото">‹</button>
+          <button type="button" class="xs-nav xs-next" id="xsNext" aria-label="Наступне фото">›</button>
+        </div>
+        <div class="xs-thumbs" id="xsThumbs"></div>
+      </div>
       <div>
         <span class="xs-size">Жіночий розмір 36–41</span>
         <h3>Жіночі зимові махрові високі шкарпетки</h3>
@@ -637,7 +656,7 @@ const CONFIG = {
       grey: { name: 'Сірий', sku: '4ZWS03', swatch: '#6B7078', inStock: true,
         photos: ['/assets/img/socks-women/4zws03-1.webp', '/assets/img/socks-women/4zws03-2.webp', '/assets/img/socks-women/4zws03-3.webp'] },
       mix: { name: 'Мікс', note: 'чорний, олива, сірий, синій', sku: '4ZWS05', swatch: 'conic-gradient(#15171B 0 25%,#4B5320 0 50%,#6B7078 0 75%,#1F2E5A 0)', inStock: true,
-        photos: ['/assets/img/socks-women/4zws05-1.webp', '/assets/img/socks-women/4zws05-2.webp', '/assets/img/socks-women/4zws05-3.webp'] }
+        photos: ['/assets/img/socks-women/4zws05-1.webp', '/assets/img/socks-women/4zws05-2.webp', '/assets/img/socks-women/4zws05-3.webp', '/assets/img/socks-women/4zws05-4.webp', '/assets/img/socks-women/4zws05-5.webp', '/assets/img/socks-women/4zws05-6.webp'] }
     }
   },
   // Реальні відгуки покупців. Поки масив порожній — блоки відгуків приховані.
@@ -762,7 +781,7 @@ $('#fName').addEventListener('input', () => { $('#fName').classList.remove('bad'
 
 /* ---------- «З цим набором також купують»: шкарпетки 36–41 ---------- */
 const AD = CONFIG.addon;
-const xs = { pick: 'black', added: false };
+const xs = { pick: 'black', added: false, shown: null };
 const xsV = () => AD.variants[xs.pick];
 const xsLabel = v => v.note ? `${v.name} (${v.note})` : v.name;
 const total = () => CONFIG.price + (xs.added ? AD.price : 0);
@@ -770,9 +789,7 @@ function paintAddon() {
   const v = xsV();
   $('#xsChips').innerHTML = Object.entries(AD.variants).map(([k, x]) =>
     `<button type="button" class="xs-chip" data-xs="${k}" aria-pressed="${k === xs.pick}"><span class="sw" style="background:${x.swatch}"></span><span><b>${esc(x.name)}</b><small>• ${esc(x.sku)}${x.note ? ' · ' + esc(x.note) : ''}</small></span></button>`).join('');
-  $('#xsPic').innerHTML = v.photos[0]
-    ? `<img src="${esc(v.photos[0])}" alt="Жіночі махрові шкарпетки 36–41, ${esc(xsLabel(v))}, арт. ${esc(v.sku)}" loading="lazy" decoding="async">`
-    : `<div class="ph">Фото: шкарпетки 36–41, ${esc(v.name.toLowerCase())} (арт. ${esc(v.sku)})</div>`;
+  if (xs.shown !== xs.pick) { xs.shown = xs.pick; xsGallery(v); }
   const st = $('#xsStock'); st.classList.toggle('no', !v.inStock);
   st.textContent = v.inStock ? `✓ В наявності — ${v.name.toLowerCase()}, арт. ${v.sku}` : `${v.name} (арт. ${v.sku}): тимчасово немає`;
   const add = $('#xsAdd'); add.classList.toggle('on', xs.added); add.disabled = !v.inStock;
@@ -789,6 +806,29 @@ function paintAddon() {
   if (!$('#submit').disabled) $('#submit').textContent = 'Замовити за ' + t;
   $('#barBtn').textContent = 'Замовити • ' + t;
 }
+/* галерея шкарпеток: усі фото постачальника для обраного кольору */
+const xsTrack = $('#xsTrack'), xsThumbs = $('#xsThumbs');
+function xsGallery(v) {
+  const ph = v.photos;
+  xsTrack.innerHTML = ph.length
+    ? ph.map((p, i) => `<div class="xs-slide"><img src="${esc(p)}" alt="Жіночі махрові шкарпетки 36–41, ${esc(xsLabel(v))}, арт. ${esc(v.sku)}, фото ${i + 1}" loading="lazy" decoding="async"></div>`).join('')
+    : `<div class="xs-slide"><div class="ph">Фото: шкарпетки 36–41, ${esc(v.name.toLowerCase())} (арт. ${esc(v.sku)})</div></div>`;
+  xsThumbs.innerHTML = ph.length > 1 ? ph.map((p, i) => `<button type="button" data-xst="${i}" aria-label="Фото ${i + 1}" aria-current="${i === 0}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('') : '';
+  xsTrack.scrollLeft = 0; xsSync();
+}
+const xsCur = () => Math.round(xsTrack.scrollLeft / (xsTrack.clientWidth || 1));
+function xsSync() {
+  const n = Math.max(xsV().photos.length, 1), i = Math.min(xsCur(), n - 1);
+  $('#xsCount').textContent = `${i + 1} / ${n}`;
+  $$('[data-xst]', xsThumbs).forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+  $('#xsPrev').hidden = $('#xsNext').hidden = $('#xsCount').hidden = n < 2;
+}
+function xsGo(i) { const n = Math.max(xsV().photos.length, 1); xsTrack.scrollTo({ left: ((i + n) % n) * xsTrack.clientWidth, behavior: 'smooth' }); }
+xsTrack.addEventListener('scroll', xsSync, { passive: true });
+$('#xsPrev').addEventListener('click', () => xsGo(xsCur() - 1));
+$('#xsNext').addEventListener('click', () => xsGo(xsCur() + 1));
+xsThumbs.addEventListener('click', e => { const b = e.target.closest('[data-xst]'); if (b) xsGo(+b.dataset.xst); });
+
 function setAddon(on) {
   if (on && !xsV().inStock) return;
   xs.added = on; paintAddon();
