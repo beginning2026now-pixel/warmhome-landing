@@ -664,7 +664,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   </div>
 </div>
 
-<!-- перевірка полів «Ім’я» та «Прізвище» (спільний хелпер) -->
+<!-- перевірка полів «Ім’я», «Прізвище» та «Місто» (спільний хелпер) -->
 <script src="/assets/js/validate-name.js"></script>
 <script>
 {
@@ -874,8 +874,8 @@ function checkPhone(d) {
 }
 const NP_DOWN = 'Довідник Нової Пошти зараз не відповідає — не вдалося перевірити адресу. Спробуйте ще раз за хвилину';
 function checkCity(v) {
-  if (np.city) return '';
-  if (!v) return 'Вкажіть місто';
+  if (np.city) return '';                       // обране зі списку НП — завжди справжнє
+  const fmt = validateCity(v); if (fmt) return fmt;   // введене вручну: формат і «абракадабра» (спільний хелпер)
   if (np.down) return NP_DOWN;
   return 'Оберіть існуюче місто зі списку Нової Пошти';
 }
@@ -896,6 +896,8 @@ async function npOnce(method, props) {
     const r = await fetch(NP_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ apiKey: '', modelName: 'Address', calledMethod: method, methodProperties: props }), signal: ctl ? ctl.signal : undefined });
     const j = await r.json();
+    // латиниця/символи в запиті: НП відповідає «invalid characters» — це «нічого не знайдено», а не збій довідника
+    if (j && j.success === false && /invalid characters/i.test((j.errors || []).join(' '))) return [];
     if (!j || j.success !== true) throw new Error('np');
     return j.data || [];
   } finally { clearTimeout(timer); }
@@ -906,7 +908,8 @@ async function npCall(method, props) {
   await new Promise(res => setTimeout(res, 800));
   try { const d = await npOnce(method, props); np.down = false; return d; } catch (e) { np.down = true; throw e; }
 }
-const cityName = v => norm(v).replace(/^(м|смт|с|сел|село|місто|город|г)\.?\s+/i, '').replace(/,.*$/, '').trim();
+// НП шукає лише зі звичайним апострофом: «Кам’янець» (iPhone, Word) → «Кам'янець»
+const cityName = v => norm(v).replace(/[\u2019\u02BC\u2018`\u00B4]/g, "'").replace(/^(м|смт|с|сел|село|місто|город|г)\.?\s+/i, '').replace(/,.*$/, '').trim();
 async function npCities(q) {
   const d = await npCall('searchSettlements', { CityName: q, Limit: '20', Page: '1' });
   return ((d[0] && d[0].Addresses) || []).filter(a => a.DeliveryCity && +a.Warehouses > 0)
@@ -1023,6 +1026,8 @@ FIELDS.forEach(id => {
   }, 250));
 });
 // «Ім’я» та «Прізвище» перевіряємо й під час введення — щойно поле вже перевірялось (після виходу з нього чи спроби відправки)
+// «Місто» під час введення: лише помилки формату/«абракадабри» — «оберіть зі списку» показуємо після виходу з поля
+$('#fCity').addEventListener('input', () => { const inp = $('#fCity'); if (inp.dataset.touched) showErr('fCity', np.city ? '' : validateCity(inp.value)); });
 ['fName', 'fLast'].forEach(id => $('#' + id).addEventListener('input', () => { const inp = $('#' + id); if (inp.dataset.touched) showErr(id, CHECK[id](inp.value)); }));
 
 /* ---------- «З цим набором також купують»: шкарпетки 41–45 ---------- */

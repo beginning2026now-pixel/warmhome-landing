@@ -1,13 +1,13 @@
 /*!
- * Перевірка полів «Ім’я» та «Прізвище» для форми замовлення WINTER GEAR.
- *   validateFirstName(value) / validateSurname(value) → '' якщо значення правдоподібне, або текст помилки українською.
+ * Перевірка полів «Ім’я», «Прізвище» та «Місто» для форми замовлення WINTER GEAR.
+ *   validateFirstName / validateSurname / validateCity(value) → '' якщо значення правдоподібне, або текст помилки українською.
  * Працює в браузері (window.validateFirstName, window.validateSurname), у Node (module.exports)
  * і в Google Apps Script (глобальні функції).
  */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else { root.validateFirstName = api.validateFirstName; root.validateSurname = api.validateSurname; root.NameValidation = api; }
+  else { root.validateFirstName = api.validateFirstName; root.validateSurname = api.validateSurname; root.validateCity = api.validateCity; root.NameValidation = api; }
 })(typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
   'use strict';
 
@@ -31,6 +31,13 @@
   // Імена: реальні імена, які формально схожі на повтор складів («Лілія» — «лілі»). Для них пропускаємо лише правило повтору.
   var NAME_REPEAT_OK = ['лілія', 'ліля', 'ліліана', 'лилия', 'лиля', 'лилиана', 'нана', 'зизи', 'зізі', 'ляля', 'тата', 'аліна', 'алина'];
 
+  // Міста й села: типові закінчення назв населених пунктів. Так само лише пом’якшують два правила
+  // («Мамаївці», «Тетерів» — повтор складу; «Дністровськ» — скупчення приголосних).
+  var CITY_SUFFIX = /(ськ|цьк|зьк|ське|цьке|ів|їв|ове|еве|єве|ине|не|ка|ець|иця|івка|ївка|ичі|ці|ин|опіль|піль|поль|град|город|горськ|ище|еччя|ччя|ки|ди|ни|ри|ник)$/;
+  // реальні назви, що формально схожі на випадковий набір («Жовква» — «вкв»)
+  var CITY_OK = ['жовква'];
+  var CITY_BLACK = ['місто', 'город', 'село', 'смт', 'селище', 'немає', 'нема', 'україна', 'украина', 'область', 'район', 'містечко'];
+
   var RE_CONS3 = new RegExp('[' + CONS + ']{4,}');   // 4+ приголосних поспіль
   var RE_CONS5 = new RegExp('[' + CONS + ']{6,}');   // для «-ський», «-ян» — до 5
   var RE_CVC = new RegExp('([' + CONS + '])[' + CONS + ']\\1');   // «прп», «рпр»
@@ -43,11 +50,14 @@
     if (BLACK.indexOf(s) >= 0 || BLACK_START.test(s)) return true;
     if (!VOWEL.test(s)) return true;                         // хоча б одна голосна
     if (/(.)\1\1/.test(s)) return true;                      // «ааа», «ввв»
-    var last = kind !== 'first';
-    var repeatOk = last ? SUFFIX.test(s) : NAME_REPEAT_OK.indexOf(s) >= 0;
+    var last = kind === 'last', city = kind === 'city';
+    if (city && CITY_BLACK.indexOf(s) >= 0) return true;
+    if (city && CITY_OK.indexOf(s) >= 0) return false;
+    var repeatOk = city ? CITY_SUFFIX.test(s) : last ? SUFFIX.test(s) : NAME_REPEAT_OK.indexOf(s) >= 0;
     if (!repeatOk && (/^(..)\1+$/.test(s) || /(.{3,})\1/.test(s))) return true;   // «лала», «пропро»
     if (!repeatOk && /(..)\1/.test(s)) return true;          // «вывы» в «апсавывы»
-    if ((last && SUFFIX_CONS.test(s) ? RE_CONS5 : RE_CONS3).test(s)) return true;  // «прпаор», «рпопор»
+    var consOk = city ? CITY_SUFFIX.test(s) : last && SUFFIX_CONS.test(s);
+    if ((consOk ? RE_CONS5 : RE_CONS3).test(s)) return true;  // «прпаор», «рпопор»
     if (RE_CVC.test(s)) return true;
     if (RE_BAD_START.test(s)) return true;
     if (/^[ьъы]/.test(s)) return true;
@@ -84,5 +94,21 @@
   validateFirstName.MESSAGE = TEXT.first.bad;
   validateSurname.MESSAGE = TEXT.last.bad;
 
-  return { validateFirstName: validateFirstName, validateSurname: validateSurname, isGibberish: isGibberish };
+  /** Назва міста, яку людина ввела вручну (до вибору зі списку Нової Пошти).
+   *  Пробіли між словами дозволені («Біла Церква»), решта правил — як для імені/прізвища. */
+  var CITY_MSG = 'Введіть справжню назву міста (без випадкового набору літер)';
+  function validateCity(raw) {
+    var v = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().replace(/[’ʼ`´]/g, "'");
+    if (!v) return 'Вкажіть місто';
+    if (v.length < 2 || v.length > 50) return 'Назва міста — від 2 до 50 символів';
+    if (/\d/.test(v)) return 'Назва міста не може містити цифр';
+    if (!new RegExp("^[" + CYR + "' \\-]+$").test(v)) return 'Лише українські або російські літери, пробіл, дефіс і апостроф';
+    if (/^['\-]|['\-]$/.test(v) || /--|''|-'|'-| -|- | '|' /.test(v)) return 'Дефіс і апостроф — лише між літерами';
+    var words = v.split(/[ \-]/);
+    for (var i = 0; i < words.length; i++) if (isGibberish(words[i], 'city')) return CITY_MSG;
+    return '';
+  }
+  validateCity.MESSAGE = CITY_MSG;
+
+  return { validateFirstName: validateFirstName, validateSurname: validateSurname, validateCity: validateCity, isGibberish: isGibberish };
 });
