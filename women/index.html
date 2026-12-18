@@ -542,7 +542,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
           </div>
           <div class="fld">
             <label for="fLast">Прізвище</label>
-            <input class="inp" id="fLast" name="lastName" autocomplete="family-name" autocapitalize="words" placeholder="Наприклад, Коваленко" maxlength="50" required aria-describedby="fLastErr">
+            <input class="inp" id="fLast" name="lastName" autocomplete="family-name" autocapitalize="words" placeholder="Наприклад, Коваленко" maxlength="40" required aria-describedby="fLastErr">
             <p class="err" id="fLastErr" role="alert"></p>
           </div>
         </div>
@@ -641,6 +641,8 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   </div>
 </div>
 
+<!-- перевірка поля «Прізвище» (спільний хелпер) -->
+<script src="/assets/js/validate-surname.js"></script>
 <script>
 {
 /* ================== НАЛАШТУВАННЯ ================== */
@@ -1000,7 +1002,7 @@ async function npResolve() {
 
 const CHECK = {
   fName: v => checkPerson(norm(v), 'first'),
-  fLast: v => checkPerson(norm(v), 'last'),
+  fLast: v => validateSurname(v),
   fPhone: v => checkPhone(v.replace(/\D/g, '')),
   fCity: v => checkCity(norm(v)),
   fWh: v => checkWh(norm(v))
@@ -1018,6 +1020,8 @@ FIELDS.forEach(id => {
     if (inp.dataset.touched || norm(inp.value).replace(/^\+?380$/, '')) { inp.dataset.touched = '1'; showErr(id, CHECK[id](inp.value)); }
   }, 250));
 });
+// «Прізвище» перевіряємо й під час введення — щойно поле вже перевірялось (після виходу з нього чи спроби відправки)
+$('#fLast').addEventListener('input', () => { const inp = $('#fLast'); if (inp.dataset.touched) showErr('fLast', CHECK.fLast(inp.value)); });
 
 /* ---------- «З цим набором також купують»: шкарпетки 36–41 ---------- */
 const AD = CONFIG.addon;
