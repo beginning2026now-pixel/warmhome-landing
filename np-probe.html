@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>np probe</title><pre id="o">running…</pre>
+<script>
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s;
+async function t(label,ct,model,method,props){
+  try{const r=await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',headers:{'Content-Type':ct},body:JSON.stringify({apiKey:'',modelName:model,calledMethod:method,methodProperties:props})});
+  const j=await r.json();log(label+' ['+ct+'] ok='+j.success+' errors='+JSON.stringify(j.errors)+' data='+JSON.stringify(j.data).slice(0,700));return j;}
+  catch(e){log(label+' ['+ct+'] FAIL '+e);}
+}
+(async()=>{
+ await t('search json','application/json','Address','searchSettlements',{CityName:'київ',Limit:'5',Page:'1'});
+ await t('search text','text/plain;charset=utf-8','Address','searchSettlements',{CityName:'біла церк',Limit:'5',Page:'1'});
+ await t('search gibberish','text/plain;charset=utf-8','Address','searchSettlements',{CityName:'авпава',Limit:'5',Page:'1'});
+ const j=await t('getCities','text/plain;charset=utf-8','Address','getCities',{FindByString:'Київ',Limit:'3'});
+ await t('wh find 12','text/plain;charset=utf-8','Address','getWarehouses',{CityRef:'8d5a980d-391c-11dd-90d9-001a92567626',FindByString:'12',Limit:'5',Page:'1'});
+ await t('wh page1','text/plain;charset=utf-8','Address','getWarehouses',{CityRef:'8d5a980d-391c-11dd-90d9-001a92567626',Limit:'3',Page:'1'});
+ await t('wh by number','text/plain;charset=utf-8','Address','getWarehouses',{CityRef:'8d5a980d-391c-11dd-90d9-001a92567626',WarehouseId:'435434',Limit:'3'});
+ await t('wh by number 12','text/plain;charset=utf-8','Address','getWarehouses',{CityRef:'8d5a980d-391c-11dd-90d9-001a92567626',WarehouseId:'12',Limit:'3'});
+ log('DONE');
+})();
+</script>
