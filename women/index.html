@@ -102,7 +102,12 @@ ul{margin:0;padding:0;list-style:none}
 .ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;color:#555B64;font-size:14px;padding:20px;background:repeating-linear-gradient(45deg,#E4E7EB 0 12px,#EDEFF2 12px 24px)}
 .g-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(10,10,11,.6);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .g-prev{left:8px}.g-next{right:8px}
-.g-badge{position:absolute;top:10px;left:10px;background:var(--chrome);color:#0A0A0B;font-family:var(--head);font-weight:700;font-size:15px;padding:6px 10px;border-radius:10px;pointer-events:none}
+.disc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--chrome);color:#0A0A0B}
+.disc b{font-family:var(--head);font-weight:700;font-size:30px;line-height:1;letter-spacing:-.5px}
+.disc span{font-size:13px;font-weight:600;line-height:1.3}
+.disc i{margin-left:auto;font-style:normal;font-family:var(--head);font-weight:700;font-size:24px;line-height:1;white-space:nowrap}
+.disc i small{font-size:14px}
+@media (max-width:360px){ .disc i{display:none} }
 .g-count{position:absolute;top:10px;right:10px;background:rgba(10,10,11,.62);color:var(--ink);font-size:12px;padding:4px 8px;border-radius:8px;pointer-events:none}
 .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .thumbs::-webkit-scrollbar{display:none}
@@ -334,10 +339,14 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
     <div class="hero-media">
       <div class="gal" id="gal" aria-roledescription="галерея" aria-label="Фото жіночого комплекту">
         <div class="track" id="track"></div>
-        <span class="g-badge">−33%</span>
         <span class="g-count" id="gCount">1 / 1</span>
         <button type="button" class="g-btn g-prev" id="gPrev" aria-label="Попереднє фото">‹</button>
         <button type="button" class="g-btn g-next" id="gNext" aria-label="Наступне фото">›</button>
+      </div>
+      <div class="disc">
+        <b>−33%</b>
+        <span>Знижка діє сьогодні<br>Ви економите 491 грн</span>
+        <i>999 <small>грн</small></i>
       </div>
       <div class="thumbs" id="thumbs"></div>
     </div>
