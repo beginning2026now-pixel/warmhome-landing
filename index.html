@@ -252,6 +252,9 @@ ul{margin:0;padding:0;list-style:none}
 .total b{font-family:var(--head);font-size:clamp(26px,7.5vw,32px);color:var(--white);line-height:1;white-space:nowrap}
 .total s{display:block;text-align:right;color:var(--dim);font-size:14px}
 .fine{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+.ship-note{font-size:13px;color:var(--dim);text-align:right;margin-top:6px}
+.send-err{color:var(--bad);font-size:15px;line-height:1.4;margin-top:12px;text-align:center}
+.send-err a{color:inherit;text-decoration:underline;white-space:nowrap}
 .done{text-align:center;padding:12px 0}
 .done .ok{width:72px;height:72px;border-radius:50%;background:var(--chrome);display:grid;place-items:center;margin:0 auto}
 .done h3{font-size:26px;margin-top:18px}
@@ -472,7 +475,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
     <h2 class="sec-h">Замовити — <span class="chrome-text">3 кроки</span></h2>
     <div class="steps">
       <div class="card step fade"><span class="step-n">1</span><div><h3>Оберіть колір</h3><p>Чорний або олива — розмір універсальний.</p></div></div>
-      <div class="card step fade"><span class="step-n">2</span><div><h3>Залиште ім’я і телефон</h3><p>Менеджер передзвонить і уточнить відділення.</p></div></div>
+      <div class="card step fade"><span class="step-n">2</span><div><h3>Заповніть коротку форму</h3><p>Ім’я, телефон і відділення Нової Пошти. Менеджер передзвонить і підтвердить замовлення.</p></div></div>
       <div class="card step fade"><span class="step-n">3</span><div><h3>Заберіть на пошті</h3><p>Оглядаєте комплект і тільки тоді оплачуєте.</p></div></div>
     </div>
   </div>
@@ -588,8 +591,10 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
           <span>До сплати при отриманні</span>
           <div><s id="totOld">1 490 грн</s><b id="totNow">999 грн</b></div>
         </div>
+        <p class="ship-note">+ доставка за тарифами Нової Пошти, оплачується при отриманні</p>
 
         <button type="submit" class="btn btn-main w100" id="submit" style="margin-top:16px;font-size:16px">Замовити за 999 грн</button>
+        <p class="send-err" id="sendErr" role="alert" hidden>Не вдалося надіслати заявку: схоже, зник інтернет. Перевірте зв’язок і натисніть кнопку ще раз або зателефонуйте нам: <a href="tel:+380990227684">+38 (099) 022-76-84</a>.</p>
         <p class="fine">Натискаючи кнопку, ви погоджуєтесь з <button type="button" class="linkbtn" style="font-size:12px" data-doc="privacy">політикою конфіденційності</button>.</p>
       </form>
 
@@ -1099,10 +1104,33 @@ document.addEventListener('click', e => {
 paintAddon();
 
 /* ---------- відправка заявки ---------- */
+// Надсилає заявку з повтором. ok:false — заявка точно не пішла (немає мережі).
+async function postLead(body) {
+  const send = async mode => {
+    const ctl = window.AbortController ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
+    try {
+      return await fetch(CONFIG.leadsUrl, { method: 'POST', mode, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl ? ctl.signal : undefined });
+    } finally { clearTimeout(t); }
+  };
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await send('cors');
+      if (res.ok) { let j = null; try { j = await res.json(); } catch (e) { /* старий скрипт без JSON-відповіді */ } return { ok: true, j }; }
+    } catch (e) {
+      // відповідь не прочитали (CORS або мережа) — надсилаємо «наосліп»: якщо запит дійшов до Google, заявка записана
+      try { await send('no-cors'); return { ok: true, j: null }; } catch (e2) { /* мережі немає */ }
+    }
+    if (i === 0) await new Promise(r => setTimeout(r, 1500));
+  }
+  return { ok: false };
+}
+let pendingOrderId = '';   // той самий номер при повторі після збою
 let npChecking = false;
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   if (npChecking) return;
+  $('#sendErr').hidden = true;
   if ((!np.city && norm(fCity.value)) || (np.city && !np.wh && norm(fWh.value))) {
     npChecking = true; $('#submit').disabled = true;
     await npResolve();
@@ -1124,7 +1152,8 @@ $('#form').addEventListener('submit', async e => {
   const ship = ($('input[name=ship]:checked') || {}).value || 'Нова Пошта';
   const v = xsV(), sum = total();
   const addonLine = xs.added ? `${AD.title} — ${xsLabel(v)} (арт. ${v.sku}), ${fmt(AD.price)} грн` : '';
-  const order = { id: 'WG' + Date.now().toString().slice(-6), name: fullName, firstName: name, lastName: last, city, warehouse: wh, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: sum };
+  if (!pendingOrderId) pendingOrderId = 'WG' + Date.now().toString().slice(-6);
+  const order = { id: pendingOrderId, name: fullName, firstName: name, lastName: last, city, warehouse: wh, phone: '+' + digits, line: l.tab, color: c.name, sku: c.sku, ship, price: sum };
   const text = [
     'НОВЕ ЗАМОВЛЕННЯ 4в1 №' + order.id,
     'Лінійка: ' + l.tab,
@@ -1142,20 +1171,23 @@ $('#form').addEventListener('submit', async e => {
   ].join('\n');
 
   const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
-  try {
-    const res = await fetch(CONFIG.leadsUrl, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
+  const sent = await postLead(JSON.stringify({
         text, page: location.href,
         fields: { type: 'Замовлення 4в1 — ' + l.tab, name: fullName, firstName: name, lastName: last, phone: order.phone, city, warehouse: wh, message: 'Доставка: ' + ship + ', ' + city + ', ' + whText,
           product: l.product + ' — ' + c.name + ' (' + c.sku + ')' + (xs.added ? ' + ' + AD.short + ' — ' + xsLabel(v) + ' (' + v.sku + ')' : ''),
           price: sum, utm: location.search, orderId: order.id, sku: c.sku, line: state.line,
           addon: addonLine, addonSku: xs.added ? v.sku : '', addonPrice: xs.added ? AD.price : 0,
           npVerified: npOk, cityRef: np.city ? np.city.ref : '', warehouseRef: np.wh ? np.wh.ref : '', warehouseNumber: np.wh ? np.wh.number : '' }
-      })
-    });
+      }));
+  if (!sent.ok) {
+    // заявка не пішла — не показуємо «прийнято» і не рахуємо Lead
+    btn.disabled = false; paintAddon();
+    $('#sendErr').hidden = false; $('#sendErr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  {
     // повторна перевірка на сервері (Apps Script): якщо він відхилив заявку — показуємо помилку під полем
-    let j = null; try { j = await res.json(); } catch (e) { /* старий скрипт без JSON-відповіді */ }
+    const j = sent.j;
     if (j && j.ok === false) {
       const id = { firstName: 'fName', lastName: 'fLast', phone: 'fPhone', city: 'fCity', warehouse: 'fWh' }[j.field] || 'fName';
       showErr(id, j.error || 'Перевірте дані');
@@ -1163,7 +1195,8 @@ $('#form').addEventListener('submit', async e => {
       $('#' + id).focus({ preventScroll: true }); $('#' + id).scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-  } catch (err) { /* мережа: заявку все одно показуємо як прийняту */ }
+  }
+  pendingOrderId = '';
   track('Lead', { content_ids: xs.added ? [c.sku, v.sku] : [c.sku], value: sum });
 
   $('#doneBox').innerHTML =
