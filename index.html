@@ -29,7 +29,8 @@ fbq('init','1115491024548018');fbq('init','972029978660664');fbq('track','PageVi
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#0A0A0B; --panel:#121317; --panel2:#191B20; --line:#2B2F36; --line2:#3A3F47;
@@ -253,6 +254,15 @@ ul{margin:0;padding:0;list-style:none}
 .total s{display:block;text-align:right;color:var(--dim);font-size:14px}
 .fine{font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
 .ship-note{font-size:13px;color:var(--dim);text-align:right;margin-top:6px}
+.pay-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;list-style:none;margin:12px 0 0;padding:0;font-size:13px;color:var(--dim)}
+.pay-trust li::before{content:"✓ ";color:var(--ok)}
+.faq{display:grid;gap:10px;max-width:720px;margin:24px auto 0}
+.faq details{padding:0}
+.faq summary{cursor:pointer;list-style:none;padding:16px 44px 16px 18px;font-weight:600;color:var(--white);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--dim)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 18px 16px;color:var(--dim);margin:0}
 .send-err{color:var(--bad);font-size:15px;line-height:1.4;margin-top:12px;text-align:center}
 .send-err a{color:inherit;text-decoration:underline;white-space:nowrap}
 .done{text-align:center;padding:12px 0}
@@ -356,7 +366,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
       </div>
       <div class="disc">
         <b>−33%</b>
-        <span>Знижка діє сьогодні<br>Ви економите 491 грн</span>
+        <span>Зимова ціна на комплект<br>Ви економите 491 грн</span>
         <i>999 <small>грн</small></i>
       </div>
       <div class="thumbs" id="thumbs"></div>
@@ -481,6 +491,21 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   </div>
 </section>
 
+<!-- 7б. ЧАСТІ ЗАПИТАННЯ -->
+<section class="sec" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-h">Часті <span class="chrome-text">запитання</span></h2>
+    <div class="faq">
+      <details class="card"><summary>Чи потрібна передоплата?</summary><p>Ні. Ви платите на пошті при отриманні, після того як оглянете комплект.</p></details>
+      <details class="card"><summary>Скільки коштує доставка?</summary><p>Доставка Новою Поштою за тарифами перевізника. Її вартість ви сплачуєте на пошті разом із комплектом.</p></details>
+      <details class="card"><summary>Як обрати розмір?</summary><p>Розмір універсальний. Фліс еластичний і підходить більшості дорослих, тому обирати розмір не потрібно.</p></details>
+      <details class="card"><summary>Що робити, якщо комплект не підійде?</summary><p>Ви можете обміняти або повернути його протягом 14 днів відповідно до Закону України «Про захист прав споживачів».</p></details>
+      <details class="card"><summary>Коли мені зателефонують?</summary><p>Менеджер передзвонить у робочий час, з понеділка по суботу з 10:00 до 18:00, і підтвердить замовлення перед відправкою.</p></details>
+    </div>
+    <div style="text-align:center;margin-top:22px"><a href="#order" class="btn btn-main" data-cta="faq">Оформити замовлення</a></div>
+  </div>
+</section>
+
 <!-- 7а. З ЦИМ НАБОРОМ ТАКОЖ КУПУЮТЬ — тільки чоловічий розділ: шкарпетки 41–45 (4ZMS01 / 4ZMS02 / 4ZMS03 / 4ZMS04 / 4ZMS05) -->
 <section class="sec" id="xsell" style="padding-top:0">
   <div class="wrap">
@@ -594,6 +619,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
         <p class="ship-note">+ доставка за тарифами Нової Пошти, оплачується при отриманні</p>
 
         <button type="submit" class="btn btn-main w100" id="submit" style="margin-top:16px;font-size:16px">Замовити за 999 грн</button>
+        <ul class="pay-trust"><li>Без передоплати</li><li>Огляд перед оплатою</li><li>Обмін 14 днів</li></ul>
         <p class="send-err" id="sendErr" role="alert" hidden>Не вдалося надіслати заявку: схоже, зник інтернет. Перевірте зв’язок і натисніть кнопку ще раз або зателефонуйте нам: <a href="tel:+380990227684">+38 (099) 022-76-84</a>.</p>
         <p class="fine">Натискаючи кнопку, ви погоджуєтесь з <button type="button" class="linkbtn" style="font-size:12px" data-doc="privacy">політикою конфіденційності</button>.</p>
       </form>
