@@ -34,6 +34,7 @@ fbq('init','972029978660664');fbq('track','PageView');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<script>try{if(localStorage.getItem('wh-theme')==='light'){document.documentElement.dataset.theme='light';}}catch(e){}</script>
 <style>
 :root{
   --bg:#0A0A0B; --panel:#121317; --panel2:#191B20; --line:#2B2F36; --line2:#3A3F47;
@@ -375,6 +376,40 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .xs-pick .lbl-s{margin-top:0}
 .xs-chips-form .xs-chip{min-height:46px;font-size:14px}
 .bar .sw{border:2px solid #C8CDD5}
+/* ---------- світла тема (перемикач у шапці, вибір зберігається на пристрої) ---------- */
+.theme-btn{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink)}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .i-moon{display:none}
+html[data-theme=light] .theme-btn .i-sun{display:none}
+html[data-theme=light] .theme-btn .i-moon{display:block}
+html[data-theme=light]{
+  --bg:#F3F4F6; --panel:#FFFFFF; --panel2:#F1F3F6; --line:#D9DDE3; --line2:#C2C7CF;
+  --ink:#2A2E35; --dim:#59606B; --white:#0E1013; --ok:#1B8A3A; --bad:#C62828;
+  color-scheme:light;
+}
+html[data-theme=light] :focus-visible{outline-color:#0E1013}
+html[data-theme=light] .chrome-text{background:linear-gradient(135deg,#0E1013 10%,#3A3F47 50%,#6B727C 80%,#2A2E35 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme=light] .card{background:#fff;box-shadow:0 1px 2px rgba(16,18,22,.05)}
+html[data-theme=light] .btn-main{background:linear-gradient(135deg,#3A3F47 0%,#15171B 55%,#2A2E35 100%);color:#fff;box-shadow:0 12px 28px -12px rgba(16,18,22,.55)}
+html[data-theme=light] .btn-main::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)}
+html[data-theme=light] .step-n{background:linear-gradient(135deg,#3A3F47,#15171B);color:#fff}
+html[data-theme=light] .top{background:rgba(255,255,255,.92)}
+html[data-theme=light] .hero{background:radial-gradient(700px 360px at 70% 0%,rgba(120,128,140,.10),transparent 70%)}
+html[data-theme=light] .g-count{color:#fff}
+html[data-theme=light] .thumbs button[aria-current="true"],html[data-theme=light] .xs-thumbs button[aria-current="true"]{border-color:#0E1013}
+html[data-theme=light] .color-btn[aria-pressed="true"],html[data-theme=light] .xs-chip[aria-pressed="true"]{border-color:#0E1013;background:#EEF0F3;box-shadow:inset 0 0 0 1px #0E1013}
+html[data-theme=light] .ac-list li[aria-selected="true"],html[data-theme=light] .radio:has(input:checked){background:#EEF0F3}
+@media (hover:hover){ html[data-theme=light] .ac-list li:hover{background:#EEF0F3} }
+html[data-theme=light] .radio input{accent-color:#2A2E35}
+html[data-theme=light] .order{background:linear-gradient(180deg,#ECEEF1,#F3F4F6)}
+html[data-theme=light] footer{background:#E9EBEE}
+html[data-theme=light] .bar{background:rgba(255,255,255,.96);box-shadow:0 -6px 20px -10px rgba(16,18,22,.25)}
+html[data-theme=light] .bar .sw{border-color:#8A9099}
+html[data-theme=light] .toTop{background:rgba(255,255,255,.95)}
+html[data-theme=light] .modal{background:rgba(16,18,22,.55)}
+html[data-theme=light] .btn-switch{border-color:rgba(110,130,60,.9);color:#4A5E1C;background:rgba(143,163,90,.14)}
+html[data-theme=light] .btn-switch:hover{background:rgba(143,163,90,.24)}
+html[data-theme=light] .switch-card{background:linear-gradient(180deg,rgba(143,163,90,.14),#fff)}
 </style>
 </head>
 <body data-line="women">
@@ -383,6 +418,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <div class="top">
   <div class="wrap">
     <a href="#top" class="logo" aria-label="WINTER GEAR — на початок"><img src="/assets/logo/wg-mark.svg" alt="" width="30" height="30" decoding="async"><span class="chrome-text">WINTER GEAR</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Світла тема" title="Світла / темна тема"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <div class="top-offer"><span class="lbl">Жіночий 4в1 —</span> <b>999 грн</b> <s>1 490</s></div>
     <a href="#order" class="btn btn-main" data-cta="top">Замовити</a>
   </div>
@@ -1188,6 +1224,22 @@ document.addEventListener('click', e => {
   if (e.target.closest('#xsRemove')) { setAddon(false); return; }
 });
 paintAddon();
+
+/* ---------- світла / темна тема ---------- */
+function applyTheme(t) {
+  const light = t === 'light', root = document.documentElement;
+  if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  const b = $('#themeBtn');
+  b.setAttribute('aria-label', light ? 'Темна тема' : 'Світла тема');
+  b.setAttribute('aria-pressed', String(light));
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#FFFFFF' : '#0A0A0B';
+}
+applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+$('#themeBtn').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme(t);
+  try { localStorage.setItem('wh-theme', t); } catch (e) {}
+});
 
 /* ---------- відправка заявки ---------- */
 // Надсилає заявку з повтором. ok:false — заявка точно не пішла (немає мережі).
