@@ -35,6 +35,7 @@ fbq('init','972029978660664');fbq('track','PageView');
 :root{
   --bg:#0A0A0B; --panel:#121317; --panel2:#191B20; --line:#2B2F36; --line2:#3A3F47;
   --ink:#D8DBE0; --dim:#9BA1AA; --white:#fff; --ok:#7BD88F; --bad:#f87171; --olive:#4B5320;
+  --sale:#D92D20; --sale-grad:linear-gradient(135deg,#F2493C 0%,#D92D20 55%,#B31F16 100%);
   --chrome:linear-gradient(135deg,#F4F6F9 0%,#C8CDD5 45%,#9AA0A9 72%,#EDEFF2 100%);
   --head:Oswald,system-ui,sans-serif;
   color-scheme:dark;
@@ -105,7 +106,8 @@ ul{margin:0;padding:0;list-style:none}
 .ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;color:#555B64;font-size:14px;padding:20px;background:repeating-linear-gradient(45deg,#E4E7EB 0 12px,#EDEFF2 12px 24px)}
 .g-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(10,10,11,.6);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .g-prev{left:8px}.g-next{right:8px}
-.disc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--chrome);color:#0A0A0B}
+.disc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:11px 14px;border-radius:14px;background:var(--sale-grad);color:#fff;box-shadow:0 12px 28px -14px rgba(217,45,32,.9)}
+.disc span{color:rgba(255,255,255,.93)}
 .disc b{font-family:var(--head);font-weight:700;font-size:30px;line-height:1;letter-spacing:-.5px}
 .disc span{font-size:13px;font-weight:600;line-height:1.3}
 .disc i{margin-left:auto;font-style:normal;font-family:var(--head);font-weight:700;font-size:24px;line-height:1;white-space:nowrap}
@@ -122,7 +124,7 @@ ul{margin:0;padding:0;list-style:none}
 .price-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:18px}
 .price{font-family:var(--head);font-size:44px;font-weight:700;color:var(--white);line-height:1}
 .old{color:var(--dim);font-size:18px;text-decoration:line-through}
-.save{background:var(--chrome);color:#0A0A0B;font-family:var(--head);font-weight:700;font-size:15px;padding:4px 10px;border-radius:8px}
+.save{background:var(--sale);color:#fff;font-family:var(--head);font-weight:700;font-size:15px;padding:5px 10px;border-radius:8px}
 .stock{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ok)}
 .stock.no{color:var(--bad)}
 .lbl-s{font-size:13px;color:var(--dim);margin-top:18px}
