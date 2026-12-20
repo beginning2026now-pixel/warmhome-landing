@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#0A0A0B">
 <link rel="canonical" href="https://warmhome.in.ua/women/">
 <meta name="facebook-domain-verification" content="57c3pphrvrimixvwmsk7p6dtou45z7" />
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta property="og:title" content="Жіночий флісовий комплект 4в1 — 999 грн">
 <meta property="og:description" content="Балаклава, шапка, бафф і рукавиці. Оплата при отриманні, доставка по Україні.">
 <meta property="og:image" content="https://warmhome.in.ua/assets/img/4v1-women/wbgbh01-1.webp">
@@ -79,7 +79,9 @@ ul{margin:0;padding:0;list-style:none}
 /* верхня плашка */
 .top{position:sticky;top:0;z-index:40;background:rgba(10,10,11,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.logo{font-family:var(--head);font-weight:700;font-size:18px;letter-spacing:.03em;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--head);font-weight:700;font-size:18px;letter-spacing:.03em;white-space:nowrap}
+.logo img{width:30px;height:30px;display:block;flex:0 0 30px}
+@media (max-width:520px){.logo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.logo img{width:28px;height:28px;flex-basis:28px}}
 .top-offer{margin-left:auto;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .top-offer .lbl{display:none;color:var(--dim);font-size:14px}
 .top-offer b{font-family:var(--head);font-size:20px;color:var(--white)}
@@ -363,7 +365,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <!-- 1. ВЕРХНІЙ АКЦІЙНИЙ БАНЕР -->
 <div class="top">
   <div class="wrap">
-    <a href="#top" class="logo chrome-text">WINTER GEAR</a>
+    <a href="#top" class="logo" aria-label="WINTER GEAR — на початок"><img src="/assets/logo/wg-mark.svg" alt="" width="30" height="30" decoding="async"><span class="chrome-text">WINTER GEAR</span></a>
     <div class="top-offer"><span class="lbl">Жіночий 4в1 —</span> <b>999 грн</b> <s>1 490</s></div>
     <a href="#order" class="btn btn-main" data-cta="top">Замовити</a>
   </div>
