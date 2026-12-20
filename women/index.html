@@ -365,6 +365,9 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .promo-tile{flex:0 0 78%;scroll-snap-align:start;border-radius:16px;overflow:hidden;border:1px solid var(--line);display:block}
 .promo-tile img{display:block;width:100%;height:auto}
 @media (min-width:640px){ .promo{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible} .promo-tile{flex:none} }
+.btn-switch{border:1.5px solid rgba(143,163,90,.85);color:#C3D68E;background:rgba(143,163,90,.12)}
+.btn-switch:hover{background:rgba(143,163,90,.2)}
+.switch-card{border-color:rgba(143,163,90,.45);background:linear-gradient(180deg,rgba(143,163,90,.10),#101216)}
 </style>
 </head>
 <body data-line="women">
@@ -421,7 +424,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
       </ul>
 
       <a href="#order" class="btn btn-main w100" style="margin-top:22px" data-cta="hero" id="heroCta">Замовити жіночий комплект</a>
-      <a href="/" class="btn btn-ghost w100" style="margin-top:10px" data-to-men>Чоловічі комплекти 4в1 →</a>
+      <a href="/" class="btn btn-switch w100" style="margin-top:10px" data-to-men>Чоловічі комплекти 4в1 →</a>
 
       <div class="trust">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="#C8CDD5" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Оплата при отриманні</div>
@@ -478,9 +481,9 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 <!-- 4а. ПЕРЕХІД НА СТОРІНКУ ЧОЛОВІЧИХ КОМПЛЕКТІВ (без змішування товарів) -->
 <section class="sec" style="padding-top:0">
   <div class="wrap">
-    <div class="card to-other">
+    <div class="card to-other switch-card">
       <div><b>Шукаєте чоловічий комплект?</b><span>Окрема сторінка з чоловічими комплектами 4в1 — чорний і олива, 999 грн.</span></div>
-      <a href="/" class="btn btn-ghost" data-to-men>Перейти до чоловічих комплектів</a>
+      <a href="/" class="btn btn-switch" data-to-men>Перейти до чоловічих комплектів</a>
     </div>
   </div>
 </section>
