@@ -368,6 +368,9 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .btn-switch{border:1.5px solid rgba(143,163,90,.85);color:#C3D68E;background:rgba(143,163,90,.12)}
 .btn-switch:hover{background:rgba(143,163,90,.2)}
 .switch-card{border-color:rgba(143,163,90,.45);background:linear-gradient(180deg,rgba(143,163,90,.10),#101216)}
+.xs-pick{margin-top:10px}
+.xs-pick .lbl-s{margin-top:0}
+.xs-chips-form .xs-chip{min-height:46px;font-size:14px}
 </style>
 </head>
 <body data-line="women">
@@ -623,6 +626,10 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
             <small id="xsSumColor">—</small>
           </div>
           <button type="button" class="rm" id="xsRemove" aria-label="Прибрати шкарпетки із замовлення" title="Прибрати">✕</button>
+        </div>
+        <div class="xs-pick" id="xsFormPick" hidden>
+          <p class="lbl-s">Колір шкарпеток</p>
+          <div class="xs-chips xs-chips-form" id="xsFormChips" role="group" aria-label="Колір шкарпеток у замовленні"></div>
         </div>
         <button type="button" class="btn btn-ghost w100 xs-offer" id="xsOffer">+ Шкарпетки 36–41, 4 пари — 299 грн</button>
 
@@ -1114,8 +1121,10 @@ const xsLabel = v => v.note ? `${v.name} (${v.note})` : v.name;
 const total = () => CONFIG.price + (xs.added ? AD.price : 0);
 function paintAddon() {
   const v = xsV();
-  $('#xsChips').innerHTML = Object.entries(AD.variants).map(([k, x]) =>
+  const chips = Object.entries(AD.variants).map(([k, x]) =>
     `<button type="button" class="xs-chip" data-xs="${k}" aria-pressed="${k === xs.pick}"><span class="sw" style="background:${x.swatch}"></span><span><b>${esc(x.name)}</b>${x.note ? '<small>' + esc(x.note) + '</small>' : ''}</span></button>`).join('');
+  $('#xsChips').innerHTML = chips;
+  $('#xsFormChips').innerHTML = chips; $('#xsFormPick').hidden = !xs.added;
   if (xs.shown !== xs.pick) { xs.shown = xs.pick; xsGallery(v); }
   const st = $('#xsStock'); st.classList.toggle('no', !v.inStock);
   st.textContent = v.inStock ? `✓ В наявності — ${v.name.toLowerCase()}` : `${v.name}: тимчасово немає`;
