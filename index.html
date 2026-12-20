@@ -763,8 +763,11 @@ const CONFIG = {
   // Куди йдуть заявки (Google Apps Script). Telegram/CRM — див. файл LEADS-SETUP.md
   leadsUrl: 'https://script.google.com/macros/s/AKfycbxV8jAtsjSV5_v5c-Ut88A3b4ymgJSWugq5SjGMv-I1SX_I65oECgysxCKZsab6ERq4/exec',
   price: 999,
-  // Фото з реклами — першим у галереї першого екрана (для свого кольору завжди, для іншого — поки покупець сам не обрав колір)
-  leadPhoto: { src: '/assets/img/promo/man-olive.webp', color: 'olive', alt: 'Чоловік у флісовому комплекті 4в1, колір олива' },
+  // Фото з реклами — першим у галереї першого екрана для свого кольору
+  leadPhotos: {
+    black: { src: '/assets/img/promo/man-black.webp', alt: 'Чоловік у флісовому комплекті 4в1, колір чорний' },
+    olive: { src: '/assets/img/promo/man-olive.webp', alt: 'Чоловік у флісовому комплекті 4в1, колір олива' }
+  },
   oldPrice: 1490,
   lines: {
     men: {
@@ -833,8 +836,8 @@ const pic = (line, c, alt) => c.photos[0] ? `<img src="${esc(c.photos[0])}" alt=
 const trackEl = $('#track'), thumbs = $('#thumbs');
 let photos = [];
 function buildGallery() {
-  const c = C(), lead = CONFIG.leadPhoto;
-  const useLead = !!(lead && (lead.color === state.color[state.line] || !state.picked));
+  const c = C(), lead = (CONFIG.leadPhotos || {})[state.color[state.line]];
+  const useLead = !!lead;
   photos = useLead ? [lead.src, ...c.photos] : c.photos;
   trackEl.innerHTML = photos.length
     ? photos.map((p, i) => `<div class="slide"><img src="${esc(p)}" alt="${useLead && !i ? esc(lead.alt) : `${esc(L().title)}, ${esc(c.name)}, фото ${i + 1}`}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('')
