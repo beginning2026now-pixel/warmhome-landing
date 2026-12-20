@@ -13,7 +13,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta property="og:title" content="Флісовий комплект 4в1 — 999 грн">
 <meta property="og:description" content="Балаклава, шапка, бафф і рукавиці. Оплата при отриманні, доставка по Україні.">
-<meta property="og:image" content="https://warmhome.in.ua/assets/img/gear/g4b-1.webp">
+<meta property="og:image" content="https://warmhome.in.ua/assets/img/og/men.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
 <meta property="og:type" content="product">
 
 <!-- Meta Pixel Code -->
@@ -372,6 +375,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .xs-pick{margin-top:10px}
 .xs-pick .lbl-s{margin-top:0}
 .xs-chips-form .xs-chip{min-height:46px;font-size:14px}
+.bar .sw{border:2px solid #C8CDD5}
 </style>
 </head>
 <body data-line="men">
@@ -759,6 +763,8 @@ const CONFIG = {
   // Куди йдуть заявки (Google Apps Script). Telegram/CRM — див. файл LEADS-SETUP.md
   leadsUrl: 'https://script.google.com/macros/s/AKfycbxV8jAtsjSV5_v5c-Ut88A3b4ymgJSWugq5SjGMv-I1SX_I65oECgysxCKZsab6ERq4/exec',
   price: 999,
+  // Фото з реклами — першим у галереї першого екрана (для свого кольору завжди, для іншого — поки покупець сам не обрав колір)
+  leadPhoto: { src: '/assets/img/promo/man-olive.webp', color: 'olive', alt: 'Чоловік у флісовому комплекті 4в1, колір олива' },
   oldPrice: 1490,
   lines: {
     men: {
@@ -827,9 +833,11 @@ const pic = (line, c, alt) => c.photos[0] ? `<img src="${esc(c.photos[0])}" alt=
 const trackEl = $('#track'), thumbs = $('#thumbs');
 let photos = [];
 function buildGallery() {
-  const c = C(); photos = c.photos;
+  const c = C(), lead = CONFIG.leadPhoto;
+  const useLead = !!(lead && (lead.color === state.color[state.line] || !state.picked));
+  photos = useLead ? [lead.src, ...c.photos] : c.photos;
   trackEl.innerHTML = photos.length
-    ? photos.map((p, i) => `<div class="slide"><img src="${esc(p)}" alt="${esc(L().title)}, ${esc(c.name)}, фото ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('')
+    ? photos.map((p, i) => `<div class="slide"><img src="${esc(p)}" alt="${useLead && !i ? esc(lead.alt) : `${esc(L().title)}, ${esc(c.name)}, фото ${i + 1}`}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('')
     : `<div class="slide">${ph(state.line, c)}</div>`;
   thumbs.innerHTML = photos.length > 1 ? photos.map((p, i) => `<button type="button" data-t="${i}" aria-label="Фото ${i + 1}" aria-current="${i === 0}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('') : '';
   trackEl.scrollLeft = 0;
@@ -883,7 +891,7 @@ function render() {
   $('#barLbl').textContent = c.name;
   buildGallery();
 }
-function setColor(k) { state.color[state.line] = k; render(); }
+function setColor(k) { state.color[state.line] = k; state.picked = true; render(); }
 function toOrder(src) { $('#order').scrollIntoView({ behavior: 'smooth' }); checkout(src); }
 
 document.addEventListener('click', e => {
