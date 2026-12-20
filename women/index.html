@@ -1243,6 +1243,48 @@ $('#themeBtn').addEventListener('click', () => {
   try { localStorage.setItem('wh-theme', t); } catch (e) {}
 });
 
+/* ---------- джерело переходу: Instagram / Facebook / реклама (для заявки в Telegram) ---------- */
+// Сайт не бачить особисту сторінку покупця — лише звідки він прийшов. Береться з UTM-міток оголошення,
+// з fbclid, із вбудованого браузера Instagram/Facebook і з адреси попередньої сторінки.
+// Перше джерело за візит зберігається в sessionStorage — не губиться при переході між чоловічою та жіночою сторінками.
+const SRC = (() => {
+  const KEY = 'wh-src', clean = x => String(x || '').replace(/[<>&"]/g, '').trim().slice(0, 120);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (saved && saved.where) return saved;
+  const q = new URLSearchParams(location.search), g = k => clean(q.get(k));
+  const ua = navigator.userAgent || '', ref = document.referrer || '';
+  const utm = { source: g('utm_source'), medium: g('utm_medium'), campaign: g('utm_campaign'), content: g('utm_content'), term: g('utm_term') };
+  const fbclid = !!q.get('fbclid'), us = utm.source.toLowerCase();
+  let where = '';
+  if (/^(ig|instagram)/.test(us)) where = 'Instagram';
+  else if (/^(fb|facebook)/.test(us)) where = 'Facebook';
+  else if (/^(msg|messenger)/.test(us)) where = 'Messenger';
+  else if (/^(an|audience)/.test(us)) where = 'Audience Network (реклама Meta на інших сайтах)';
+  else if (/Instagram/i.test(ua)) where = 'Instagram';
+  else if (/FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) where = 'Facebook';
+  else if (/Messenger/i.test(ua)) where = 'Messenger';
+  else if (/(^|\.)instagram\.com/i.test(ref.split('/')[2] || '')) where = 'Instagram';
+  else if (/(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/i.test(ref.split('/')[2] || '')) where = 'Facebook';
+  else if (fbclid) where = 'Facebook або Instagram';
+  else if (utm.source) where = utm.source;
+  const paid = !!(utm.campaign || utm.content || fbclid || /paid|cpc|ppc|ads?$/i.test(utm.medium));
+  let res;
+  if (where) res = { where, paid, campaign: utm.campaign, ad: utm.content, placement: utm.term.replace(/_/g, ' ') };
+  else {
+    let host = ''; try { host = ref ? new URL(ref).hostname : ''; } catch (e) {}
+    res = { where: host && host !== location.hostname ? 'інше: ' + clean(host) : 'прямий перехід або невідомо', paid: false };
+  }
+  try { if (where) sessionStorage.setItem(KEY, JSON.stringify(res)); } catch (e) {}
+  return res;
+})();
+const srcLines = () => [
+  'Джерело: ' + SRC.where + (SRC.paid ? ' (реклама)' : ''),
+  ...(SRC.ad ? ['Оголошення: ' + SRC.ad] : []),
+  ...(SRC.campaign ? ['Кампанія: ' + SRC.campaign] : []),
+  ...(SRC.placement ? ['Розміщення: ' + SRC.placement] : [])
+];
+
 /* ---------- відправка заявки ---------- */
 // Надсилає заявку з повтором. ok:false — заявка точно не пішла (немає мережі).
 async function postLead(body) {
@@ -1308,7 +1350,8 @@ $('#form').addEventListener('submit', async e => {
     'Відділення НП: ' + wh + npMark,
     "Ім'я: " + name,
     'Прізвище: ' + last,
-    'Телефон: ' + order.phone
+    'Телефон: ' + order.phone,
+    ...srcLines()
   ].join('\n');
 
   const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
@@ -1316,7 +1359,7 @@ $('#form').addEventListener('submit', async e => {
         text, page: location.href,
         fields: { type: 'Замовлення 4в1 — ' + l.tab, name: fullName, firstName: name, lastName: last, phone: order.phone, city, warehouse: wh, message: 'Доставка: ' + ship + ', ' + city + ', ' + whText,
           product: l.product + ' — ' + c.name + ' (' + c.sku + ')' + (xs.added ? ' + ' + AD.short + ' — ' + xsLabel(v) + ' (' + v.sku + ')' : ''),
-          price: sum, utm: location.search, orderId: order.id, sku: c.sku, line: state.line,
+          price: sum, utm: location.search, source: SRC.where + (SRC.paid ? ' (реклама)' : ''), adName: SRC.ad || '', campaign: SRC.campaign || '', placement: SRC.placement || '', orderId: order.id, sku: c.sku, line: state.line,
           addon: addonLine, addonSku: xs.added ? v.sku : '', supplierUrl: c.url || '', addonSupplierUrl: xs.added ? (v.url || '') : '', addonPrice: xs.added ? AD.price : 0,
           npVerified: npOk, cityRef: np.city ? np.city.ref : '', warehouseRef: np.wh ? np.wh.ref : '', warehouseNumber: np.wh ? np.wh.number : '' }
       }));
