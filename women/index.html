@@ -360,6 +360,11 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
 .xs-more{margin-top:10px;font-size:15px}
 .xs-more summary{cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .xs-more .xs-feat{margin-top:10px}
+.promo{display:flex;gap:10px;margin-top:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.promo::-webkit-scrollbar{display:none}
+.promo-tile{flex:0 0 78%;scroll-snap-align:start;border-radius:16px;overflow:hidden;border:1px solid var(--line);display:block}
+.promo-tile img{display:block;width:100%;height:auto}
+@media (min-width:640px){ .promo{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible} .promo-tile{flex:none} }
 </style>
 </head>
 <body data-line="women">
@@ -498,6 +503,19 @@ footer .legal{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;
   <div class="wrap">
     <h2 class="sec-h">Відгуки <span class="chrome-text">покупців</span></h2>
     <div class="revs" id="revs"></div>
+  </div>
+</section>
+
+
+<!-- 6а. ФОТО НА ЛЮДЯХ (клік — до форми) -->
+<section class="sec" id="promo" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-h">У морози, на риболовлі <span class="chrome-text">та в поході</span></h2>
+    <div class="promo">
+      <a href="#order" class="promo-tile" data-cta="promo"><img src="/assets/img/promo/woman-black.webp" alt="Жінка у флісовій балаклаві й шапці — комплект 4в1, 999 грн" width="800" height="800" loading="lazy" decoding="async"></a>
+      <a href="#order" class="promo-tile" data-cta="promo"><img src="/assets/img/promo/fishing.webp" alt="Флісовий комплект 4в1 на зимовій риболовлі — 999 грн" width="800" height="800" loading="lazy" decoding="async"></a>
+      <a href="#order" class="promo-tile" data-cta="promo"><img src="/assets/img/promo/hike.webp" alt="Флісовий комплект 4в1 у зимовому поході — 999 грн" width="800" height="800" loading="lazy" decoding="async"></a>
+    </div>
   </div>
 </section>
 
