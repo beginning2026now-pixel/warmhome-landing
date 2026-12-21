@@ -846,7 +846,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = n => n.toLocaleString('uk-UA').replace(/\u00a0/g, ' ');
 const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const track = (ev, extra) => { try { window.fbq && fbq('track', ev, Object.assign({ content_type: 'product', currency: 'UAH', value: CONFIG.price }, extra || {})); } catch (e) {} };
+const track = (ev, extra, opts) => { try { window.fbq && fbq('track', ev, Object.assign({ content_type: 'product', currency: 'UAH', value: CONFIG.price }, extra || {}), opts || undefined); } catch (e) {} };
 
 // Лінійка сторінки: головна = чоловіча, /women/ = жіноча. На одній сторінці лінійки не змішуються.
 const PAGE = document.body.dataset.line === 'women' ? 'women' : 'men';
@@ -1381,7 +1381,13 @@ $('#form').addEventListener('submit', async e => {
     }
   }
   pendingOrderId = '';
-  track('Lead', { content_ids: xs.added ? [c.sku, v.sku] : [c.sku], value: sum });
+  // Lead і Purchase — лише коли заявка точно прийнята; eventID з номером замовлення (для дедуплікації в Meta)
+  const ids = xs.added ? [c.sku, v.sku] : [c.sku];
+  track('Lead', { content_ids: ids, value: sum }, { eventID: 'lead-' + order.id });
+  track('Purchase', {
+    content_ids: ids, value: sum, num_items: ids.length,
+    contents: [{ id: c.sku, quantity: 1, item_price: CONFIG.price }, ...(xs.added ? [{ id: v.sku, quantity: 1, item_price: AD.price }] : [])]
+  }, { eventID: 'purchase-' + order.id });
 
   $('#doneBox').innerHTML =
     `<div><span>Замовлення</span><b>№${esc(order.id)}</b></div>` +
